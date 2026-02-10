@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+target/
+
+# Build output
+dist/
+src-tauri/target/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Tauri
+src-tauri/WixTools/
+src-tauri/gen/
+
+# SQLite
+*.db
+*.db-journal
+*.db-wal
+
+# Test coverage
+coverage/
+*.lcov
+
+# Claude Code
+.claude/settings.local.json
+.claude/scratchpad/
