@@ -9,6 +9,8 @@ import { RepoDetailPanel } from "@/components/detail";
 import { CascadePreviewDialog } from "@/components/cascade";
 import { DriftOverview, BatchPreviewDialog } from "@/components/batch";
 import { useAuth } from "@/hooks/useAuth";
+import { useWorkspaceStatus } from "@/hooks/useWorkspaceStatus";
+import { OnboardingWizard } from "@/components/onboarding";
 import { useGraphData } from "@/components/graph/useGraphData";
 import { useEvents } from "@/hooks/useEvents";
 import { useRepoDetail } from "@/hooks/useRepoDetail";
@@ -168,8 +170,9 @@ function Dashboard({ username }: { username: string | null }) {
 
 function AppContent() {
   const { isAuthenticated, username, login, isLoggingIn, loginError, isLoading } = useAuth();
+  const workspace = useWorkspaceStatus();
 
-  if (isLoading) {
+  if (isLoading || workspace.isLoading) {
     return (
       <AppShell authenticated={false} username={null} onRefresh={() => {}}>
         <div className="flex h-full items-center justify-center">
@@ -189,6 +192,10 @@ function AppContent() {
         />
       </AppShell>
     );
+  }
+
+  if (!workspace.hasWorkspace) {
+    return <OnboardingWizard onComplete={() => workspace.refetch()} />;
   }
 
   return <Dashboard username={username} />;
