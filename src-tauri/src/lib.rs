@@ -13,7 +13,8 @@ use commands::AppState;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let mut builder = tauri::Builder::default()
-        .manage(AppState::new());
+        .manage(AppState::new())
+        .plugin(tauri_plugin_dialog::init());
 
     #[cfg(all(feature = "mcp-bridge", debug_assertions))]
     {
