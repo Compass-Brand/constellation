@@ -92,7 +92,7 @@ describe("DependencyEditorStep", () => {
       />,
     );
     await user.click(screen.getByText("repo-a"));
-    expect(screen.getByText("submodule")).toBeInTheDocument();
+    expect(screen.getByText("auto")).toBeInTheDocument();
   });
 
   it("should show hint when no dependencies exist", () => {

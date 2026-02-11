@@ -1,5 +1,6 @@
 import { DependencyList } from "./DependencyList";
 import { MiniGraph } from "./MiniGraph";
+import { AlertTriangle } from "lucide-react";
 
 interface DependencyEditorStepProps {
   readonly repos: string[];
@@ -18,26 +19,39 @@ export function DependencyEditorStep({
   onAdd,
   onRemove,
 }: DependencyEditorStepProps) {
+  const totalDeps = Object.values(dependencies).reduce((sum, deps) => sum + deps.length, 0);
+
   return (
-    <div className="flex flex-col" data-testid="dependency-editor-step">
-      <h2 className="mb-4 text-center font-headline text-2xl font-bold text-charcoal">
+    <div className="flex h-full flex-col" data-testid="dependency-editor-step">
+      <h2 className="mb-2 text-center font-headline text-2xl font-bold text-charcoal">
         Define dependencies
       </h2>
-      <p className="mb-4 text-center text-sm text-charcoal/60">
+      <p className="mb-6 text-center text-sm text-charcoal/50">
         Declare which repositories depend on each other.
       </p>
 
       {hasCycles && (
         <div
           data-testid="cycle-error"
-          className="mb-4 rounded-md bg-red-50 px-4 py-2 text-sm text-red-700"
+          className="mb-4 flex items-center gap-2 rounded-lg border border-burnt-clay/20 bg-burnt-clay/5 px-4 py-3 text-sm text-burnt-clay"
         >
+          <AlertTriangle size={16} />
           Circular dependency detected. Remove an edge to continue.
         </div>
       )}
 
-      <div className="flex gap-4">
-        <div className="w-3/5 overflow-y-auto" style={{ maxHeight: "400px" }}>
+      <div className="flex min-h-0 flex-1 gap-6">
+        <div className="w-2/5 overflow-y-auto pr-2">
+          <div className="mb-3 flex items-baseline justify-between">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-charcoal/40">
+              Repositories
+            </h3>
+            {totalDeps > 0 && (
+              <span className="text-xs text-charcoal/30">
+                {totalDeps} {totalDeps === 1 ? "dependency" : "dependencies"}
+              </span>
+            )}
+          </div>
           <DependencyList
             repos={repos}
             dependencies={dependencies}
@@ -46,7 +60,7 @@ export function DependencyEditorStep({
             onRemove={onRemove}
           />
         </div>
-        <div className="w-2/5" style={{ minHeight: "300px" }}>
+        <div className="w-3/5 rounded-xl border border-mist-grey bg-white p-4 shadow-sm">
           <MiniGraph repos={repos} dependencies={dependencies} hasCycles={hasCycles} />
         </div>
       </div>

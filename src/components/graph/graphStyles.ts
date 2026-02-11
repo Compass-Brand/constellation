@@ -14,18 +14,21 @@ export const graphStyles: Stylesheet[] = [
     selector: "node",
     style: {
       label: "data(label)",
-      "text-valign": "center",
+      "text-valign": "bottom",
       "text-halign": "center",
+      "text-margin-y": 8,
       "background-color": "#5C6B7F",
-      color: "#F7F5F0",
-      "font-size": "11px",
+      color: "#1A1A1A",
+      "font-size": "12px",
       "font-family": "Inter, sans-serif",
-      width: 50,
-      height: 50,
+      "font-weight": 500,
+      width: 36,
+      height: 36,
       "text-wrap": "wrap",
-      "text-max-width": "80px",
+      "text-max-width": "120px",
       "border-width": 2,
-      "border-color": "#1A1A1A",
+      "border-color": "#FFFFFF",
+      "overlay-opacity": 0,
     },
   },
   {
@@ -44,6 +47,8 @@ export const graphStyles: Stylesheet[] = [
     selector: "node[status = 'ci_failing']",
     style: {
       "background-color": STATUS_COLORS.ci_failing,
+      "border-width": 3,
+      "border-color": "#A05040",
     },
   },
   {
@@ -64,12 +69,13 @@ export const graphStyles: Stylesheet[] = [
   {
     selector: "edge",
     style: {
-      width: 2,
-      "line-color": "#5C6B7F",
-      "target-arrow-color": "#5C6B7F",
+      width: 1.5,
+      "line-color": "#C2A676",
+      "target-arrow-color": "#C2A676",
       "target-arrow-shape": "triangle",
       "curve-style": "bezier",
-      "arrow-scale": 0.8,
+      "arrow-scale": 0.7,
+      opacity: 0.6,
     },
   },
   {
@@ -79,6 +85,7 @@ export const graphStyles: Stylesheet[] = [
       "target-arrow-color": "#A05040",
       "line-style": "dashed",
       "line-dash-pattern": [6, 3],
+      opacity: 0.8,
     },
   },
 ];
