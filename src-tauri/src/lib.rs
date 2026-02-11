@@ -12,9 +12,15 @@ use commands::AppState;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
-        .manage(AppState::new())
-        .invoke_handler(tauri::generate_handler![
+    let mut builder = tauri::Builder::default()
+        .manage(AppState::new());
+
+    #[cfg(all(feature = "mcp-bridge", debug_assertions))]
+    {
+        builder = builder.plugin(tauri_plugin_mcp_bridge::init());
+    }
+
+    builder.invoke_handler(tauri::generate_handler![
             commands::auth::github_auth,
             commands::auth::get_auth_status,
             commands::graph::discover_repos,
