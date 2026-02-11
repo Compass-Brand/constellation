@@ -4,6 +4,7 @@ pub mod db;
 pub mod discovery;
 pub mod github;
 pub mod graph;
+pub mod poller;
 pub mod types;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
