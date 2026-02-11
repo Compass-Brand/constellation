@@ -2,8 +2,7 @@ use anyhow::Result;
 
 use crate::graph::GraphBuilder;
 use crate::types::{
-    BatchPreview, BatchResult, CascadePath, CreatedPr, DependencyEdge,
-    OperationStatus, RepoNode,
+    BatchPreview, BatchResult, CascadePath, CreatedPr, DependencyEdge, OperationStatus, RepoNode,
 };
 
 use super::executor::PrCreator;
@@ -31,15 +30,11 @@ impl BatchPromotion {
 
         let relevant_edges: Vec<DependencyEdge> = edges
             .iter()
-            .filter(|e| {
-                drifted_repos.contains(&e.from_repo)
-                    && drifted_repos.contains(&e.to_repo)
-            })
+            .filter(|e| drifted_repos.contains(&e.from_repo) && drifted_repos.contains(&e.to_repo))
             .cloned()
             .collect();
 
-        let merge_order =
-            GraphBuilder::topological_sort(&relevant_nodes, &relevant_edges)?;
+        let merge_order = GraphBuilder::topological_sort(&relevant_nodes, &relevant_edges)?;
 
         // Build promotion paths for stale edges involving drifted repos
         let mut promotions = Vec::new();
@@ -52,10 +47,7 @@ impl BatchPromotion {
                 "{branch_prefix}batch-update-{}-in-{}",
                 edge.to_repo, edge.from_repo
             );
-            let pr_title = format!(
-                "chore: update {} submodule pointer",
-                edge.to_repo
-            );
+            let pr_title = format!("chore: update {} submodule pointer", edge.to_repo);
 
             promotions.push(CascadePath {
                 from_repo: edge.to_repo.clone(),
@@ -182,10 +174,7 @@ mod tests {
                 state: PrState::Open,
                 author: "bot".to_string(),
                 ci_status: CiStatus::None,
-                url: format!(
-                    "https://github.com/org/{}/pull/{}",
-                    path.to_repo, num
-                ),
+                url: format!("https://github.com/org/{}/pull/{}", path.to_repo, num),
                 labels: Vec::new(),
                 created_at: String::new(),
                 updated_at: String::new(),
@@ -197,20 +186,11 @@ mod tests {
     fn should_preview_batch_with_correct_merge_order() {
         let nodes = vec![make_node("A"), make_node("B"), make_node("C")];
         // B depends on A, C depends on B
-        let edges = vec![
-            make_edge("B", "A", true),
-            make_edge("C", "B", true),
-        ];
+        let edges = vec![make_edge("B", "A", true), make_edge("C", "B", true)];
 
-        let drifted = vec![
-            "A".to_string(),
-            "B".to_string(),
-            "C".to_string(),
-        ];
+        let drifted = vec!["A".to_string(), "B".to_string(), "C".to_string()];
 
-        let preview =
-            BatchPromotion::preview(&drifted, &nodes, &edges, "constellation/")
-                .unwrap();
+        let preview = BatchPromotion::preview(&drifted, &nodes, &edges, "constellation/").unwrap();
 
         // Merge order should be A, B, C (dependencies first)
         assert_eq!(preview.merge_order[0], "A");
@@ -223,25 +203,15 @@ mod tests {
 
     #[test]
     fn should_respect_dependency_order_in_batch() {
-        let nodes = vec![
-            make_node("core"),
-            make_node("api"),
-            make_node("web"),
-        ];
+        let nodes = vec![make_node("core"), make_node("api"), make_node("web")];
         let edges = vec![
             make_edge("api", "core", true),
             make_edge("web", "core", true),
         ];
 
-        let drifted = vec![
-            "core".to_string(),
-            "api".to_string(),
-            "web".to_string(),
-        ];
+        let drifted = vec!["core".to_string(), "api".to_string(), "web".to_string()];
 
-        let preview =
-            BatchPromotion::preview(&drifted, &nodes, &edges, "constellation/")
-                .unwrap();
+        let preview = BatchPromotion::preview(&drifted, &nodes, &edges, "constellation/").unwrap();
 
         // core should come before api and web
         let pos_core = preview
@@ -249,16 +219,8 @@ mod tests {
             .iter()
             .position(|n| n == "core")
             .unwrap();
-        let pos_api = preview
-            .merge_order
-            .iter()
-            .position(|n| n == "api")
-            .unwrap();
-        let pos_web = preview
-            .merge_order
-            .iter()
-            .position(|n| n == "web")
-            .unwrap();
+        let pos_api = preview.merge_order.iter().position(|n| n == "api").unwrap();
+        let pos_web = preview.merge_order.iter().position(|n| n == "web").unwrap();
 
         assert!(pos_core < pos_api);
         assert!(pos_core < pos_web);
@@ -267,28 +229,15 @@ mod tests {
     #[tokio::test]
     async fn should_execute_batch_using_creator() {
         let nodes = vec![make_node("A"), make_node("B"), make_node("C")];
-        let edges = vec![
-            make_edge("B", "A", true),
-            make_edge("C", "B", true),
-        ];
+        let edges = vec![make_edge("B", "A", true), make_edge("C", "B", true)];
 
-        let drifted = vec![
-            "A".to_string(),
-            "B".to_string(),
-            "C".to_string(),
-        ];
+        let drifted = vec!["A".to_string(), "B".to_string(), "C".to_string()];
 
-        let preview =
-            BatchPromotion::preview(&drifted, &nodes, &edges, "constellation/")
-                .unwrap();
+        let preview = BatchPromotion::preview(&drifted, &nodes, &edges, "constellation/").unwrap();
 
         let creator = MockPrCreator::new();
-        let result = BatchPromotion::execute(
-            &preview,
-            &creator,
-            &["constellation".to_string()],
-        )
-        .await;
+        let result =
+            BatchPromotion::execute(&preview, &creator, &["constellation".to_string()]).await;
 
         assert_eq!(result.status, OperationStatus::Success);
         assert_eq!(result.created_prs.len(), 2);

@@ -56,12 +56,7 @@ impl GitHubClient {
     }
 
     /// Get CI status (check runs) for the default branch of a repo.
-    pub async fn get_ci_status(
-        &self,
-        owner: &str,
-        repo: &str,
-        git_ref: &str,
-    ) -> Result<CiStatus> {
+    pub async fn get_ci_status(&self, owner: &str, repo: &str, git_ref: &str) -> Result<CiStatus> {
         let client = self.client()?;
 
         let checks = client
@@ -82,10 +77,7 @@ impl GitHubClient {
         });
 
         // A check run without a conclusion is still in progress
-        let has_pending = checks
-            .check_runs
-            .iter()
-            .any(|c| c.conclusion.is_none());
+        let has_pending = checks.check_runs.iter().any(|c| c.conclusion.is_none());
 
         if has_failure {
             Ok(CiStatus::Failing)
@@ -167,11 +159,7 @@ mod tests {
         })
     }
 
-    fn check_run_json(
-        id: u64,
-        name: &str,
-        conclusion: Option<&str>,
-    ) -> serde_json::Value {
+    fn check_run_json(id: u64, name: &str, conclusion: Option<&str>) -> serde_json::Value {
         let mut cr = serde_json::json!({
             "id": id,
             "node_id": format!("CR_{id}"),

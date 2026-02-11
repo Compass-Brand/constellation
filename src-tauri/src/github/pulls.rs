@@ -6,11 +6,7 @@ use super::client::{GitHubClient, GitHubError};
 
 impl GitHubClient {
     /// List open PRs for a specific repo.
-    pub async fn list_open_prs(
-        &self,
-        owner: &str,
-        repo: &str,
-    ) -> Result<Vec<PullRequest>> {
+    pub async fn list_open_prs(&self, owner: &str, repo: &str) -> Result<Vec<PullRequest>> {
         let client = self.client()?;
 
         let prs = client
@@ -36,20 +32,11 @@ impl GitHubClient {
                 .map(|l| l.name.clone())
                 .collect();
 
-            let created_at = pr
-                .created_at
-                .map(|t| t.to_rfc3339())
-                .unwrap_or_default();
+            let created_at = pr.created_at.map(|t| t.to_rfc3339()).unwrap_or_default();
 
-            let updated_at = pr
-                .updated_at
-                .map(|t| t.to_rfc3339())
-                .unwrap_or_default();
+            let updated_at = pr.updated_at.map(|t| t.to_rfc3339()).unwrap_or_default();
 
-            let url = pr
-                .html_url
-                .map(|u| u.to_string())
-                .unwrap_or_default();
+            let url = pr.html_url.map(|u| u.to_string()).unwrap_or_default();
 
             result.push(PullRequest {
                 number: pr.number,
@@ -68,6 +55,7 @@ impl GitHubClient {
     }
 
     /// Create a new pull request.
+    #[allow(clippy::too_many_arguments)]
     pub async fn create_pr(
         &self,
         owner: &str,
@@ -101,20 +89,11 @@ impl GitHubClient {
             .map(|u| u.login)
             .unwrap_or_else(|| "unknown".to_string());
 
-        let created_at = pr
-            .created_at
-            .map(|t| t.to_rfc3339())
-            .unwrap_or_default();
+        let created_at = pr.created_at.map(|t| t.to_rfc3339()).unwrap_or_default();
 
-        let updated_at = pr
-            .updated_at
-            .map(|t| t.to_rfc3339())
-            .unwrap_or_default();
+        let updated_at = pr.updated_at.map(|t| t.to_rfc3339()).unwrap_or_default();
 
-        let url = pr
-            .html_url
-            .map(|u| u.to_string())
-            .unwrap_or_default();
+        let url = pr.html_url.map(|u| u.to_string()).unwrap_or_default();
 
         Ok(PullRequest {
             number: pr.number,
@@ -233,15 +212,13 @@ mod tests {
 
         Mock::given(method("POST"))
             .and(path("/repos/test-org/repo-a/pulls"))
-            .respond_with(
-                ResponseTemplate::new(201).set_body_json(mock_pr_json(
-                    99,
-                    "constellation: update submodule pointer",
-                    "bot-user",
-                    "constellation/update",
-                    "main",
-                )),
-            )
+            .respond_with(ResponseTemplate::new(201).set_body_json(mock_pr_json(
+                99,
+                "constellation: update submodule pointer",
+                "bot-user",
+                "constellation/update",
+                "main",
+            )))
             .mount(&server)
             .await;
 

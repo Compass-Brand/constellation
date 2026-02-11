@@ -1,18 +1,14 @@
 use anyhow::Result;
 
 use crate::types::{
-    CascadePath, CascadePreview, CascadeResult, CreatedPr, OperationStatus,
-    PullRequest,
+    CascadePath, CascadePreview, CascadeResult, CreatedPr, OperationStatus, PullRequest,
 };
 
 /// Trait for creating PRs, allowing mocking in tests.
 #[allow(async_fn_in_trait)]
 pub trait PrCreator {
-    async fn create_cascade_pr(
-        &self,
-        path: &CascadePath,
-        labels: &[String],
-    ) -> Result<PullRequest>;
+    async fn create_cascade_pr(&self, path: &CascadePath, labels: &[String])
+        -> Result<PullRequest>;
 }
 
 /// Executes cascade PRs for each hop in the cascade paths.
@@ -110,10 +106,7 @@ mod tests {
                 state: PrState::Open,
                 author: "bot".to_string(),
                 ci_status: CiStatus::None,
-                url: format!(
-                    "https://github.com/org/{}/pull/{}",
-                    path.to_repo, num
-                ),
+                url: format!("https://github.com/org/{}/pull/{}", path.to_repo, num),
                 labels: Vec::new(),
                 created_at: String::new(),
                 updated_at: String::new(),
@@ -141,18 +134,11 @@ mod tests {
 
     #[tokio::test]
     async fn should_execute_linear_cascade() {
-        let preview = make_preview(vec![
-            make_path("core", "app"),
-            make_path("app", "deploy"),
-        ]);
+        let preview = make_preview(vec![make_path("core", "app"), make_path("app", "deploy")]);
 
         let creator = MockPrCreator::new();
-        let result = CascadeExecutor::execute(
-            &preview,
-            &creator,
-            &["constellation".to_string()],
-        )
-        .await;
+        let result =
+            CascadeExecutor::execute(&preview, &creator, &["constellation".to_string()]).await;
 
         assert_eq!(result.status, OperationStatus::Success);
         assert_eq!(result.created_prs.len(), 2);
@@ -170,12 +156,8 @@ mod tests {
         ]);
 
         let creator = MockPrCreator::failing_on("failing-repo");
-        let result = CascadeExecutor::execute(
-            &preview,
-            &creator,
-            &["constellation".to_string()],
-        )
-        .await;
+        let result =
+            CascadeExecutor::execute(&preview, &creator, &["constellation".to_string()]).await;
 
         assert_eq!(result.status, OperationStatus::Partial);
         assert_eq!(result.created_prs.len(), 2);
@@ -188,12 +170,8 @@ mod tests {
         let preview = make_preview(vec![make_path("core", "failing-repo")]);
 
         let creator = MockPrCreator::failing_on("failing-repo");
-        let result = CascadeExecutor::execute(
-            &preview,
-            &creator,
-            &["constellation".to_string()],
-        )
-        .await;
+        let result =
+            CascadeExecutor::execute(&preview, &creator, &["constellation".to_string()]).await;
 
         assert_eq!(result.status, OperationStatus::Failed);
         assert!(result.created_prs.is_empty());

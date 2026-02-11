@@ -7,10 +7,7 @@ use super::client::{GitHubClient, GitHubError};
 impl GitHubClient {
     /// Poll org events from GitHub and map to internal Event type.
     /// Filters to relevant event types and optionally by repo names.
-    pub async fn poll_org_events(
-        &self,
-        repo_filter: Option<&[String]>,
-    ) -> Result<Vec<Event>> {
+    pub async fn poll_org_events(&self, repo_filter: Option<&[String]>) -> Result<Vec<Event>> {
         let client = self.client()?;
         let org = self.org();
 
@@ -24,8 +21,8 @@ impl GitHubClient {
 
         for raw in &response {
             if let Some(event) = map_github_event(raw) {
-                let dominated_by_filter = repo_filter
-                    .is_some_and(|repos| !repos.contains(&event.repo_name));
+                let dominated_by_filter =
+                    repo_filter.is_some_and(|repos| !repos.contains(&event.repo_name));
                 if dominated_by_filter {
                     continue;
                 }
@@ -40,16 +37,12 @@ impl GitHubClient {
 /// Map a raw GitHub event JSON to our internal Event type.
 fn map_github_event(raw: &serde_json::Value) -> Option<Event> {
     let event_type_str = raw.get("type")?.as_str()?;
-    let repo_name = raw
-        .get("repo")?
-        .get("name")?
-        .as_str()?
-        .to_string();
+    let repo_name = raw.get("repo")?.get("name")?.as_str()?.to_string();
 
     // Extract just the repo name (strip org prefix)
     let short_name = repo_name
         .split('/')
-        .last()
+        .next_back()
         .unwrap_or(&repo_name)
         .to_string();
 
@@ -58,15 +51,8 @@ fn map_github_event(raw: &serde_json::Value) -> Option<Event> {
 
     let (event_type, description) = match event_type_str {
         "PushEvent" => {
-            let commits = raw
-                .get("payload")?
-                .get("commits")?
-                .as_array()?
-                .len();
-            (
-                EventType::Push,
-                format!("{commits} commit(s) pushed"),
-            )
+            let commits = raw.get("payload")?.get("commits")?.as_array()?.len();
+            (EventType::Push, format!("{commits} commit(s) pushed"))
         }
         "PullRequestEvent" => {
             let action = raw.get("payload")?.get("action")?.as_str()?;
@@ -78,10 +64,7 @@ fn map_github_event(raw: &serde_json::Value) -> Option<Event> {
                 .to_string();
 
             match action {
-                "opened" => (
-                    EventType::PrOpened,
-                    format!("PR opened: {pr_title}"),
-                ),
+                "opened" => (EventType::PrOpened, format!("PR opened: {pr_title}")),
                 "closed" => {
                     let merged = raw
                         .get("payload")?
@@ -90,15 +73,9 @@ fn map_github_event(raw: &serde_json::Value) -> Option<Event> {
                         .as_bool()?;
 
                     if merged {
-                        (
-                            EventType::PrMerged,
-                            format!("PR merged: {pr_title}"),
-                        )
+                        (EventType::PrMerged, format!("PR merged: {pr_title}"))
                     } else {
-                        (
-                            EventType::PrClosed,
-                            format!("PR closed: {pr_title}"),
-                        )
+                        (EventType::PrClosed, format!("PR closed: {pr_title}"))
                     }
                 }
                 _ => return None,

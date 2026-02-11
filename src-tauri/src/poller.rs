@@ -24,8 +24,7 @@ impl EventPoller {
         app_handle: Option<tauri::AppHandle>,
     ) -> tokio::task::JoinHandle<()> {
         tokio::spawn(async move {
-            let mut interval =
-                tokio::time::interval(Duration::from_secs(interval_secs));
+            let mut interval = tokio::time::interval(Duration::from_secs(interval_secs));
 
             loop {
                 interval.tick().await;

@@ -4,7 +4,7 @@ use std::path::Path;
 use anyhow::Result;
 
 use crate::config::matches_exclude;
-use crate::types::{ConstellationConfig, DependencyEdge, DepType, RepoNode, RepoStatus};
+use crate::types::{ConstellationConfig, DepType, DependencyEdge, RepoNode, RepoStatus};
 
 use super::gitmodules::{scan_gitmodules, DiscoveredDep};
 
@@ -66,24 +66,28 @@ fn add_gitmodules_repos(
 ) {
     for dep in deps {
         // Ensure parent exists in repos
-        repos_map.entry(dep.parent.clone()).or_insert_with(|| RepoNode {
-            name: dep.parent.clone(),
-            full_name: dep.parent.clone(),
-            status: RepoStatus::UpToDate,
-            default_branch: "main".to_string(),
-            tags: Vec::new(),
-            local_path: None,
-        });
+        repos_map
+            .entry(dep.parent.clone())
+            .or_insert_with(|| RepoNode {
+                name: dep.parent.clone(),
+                full_name: dep.parent.clone(),
+                status: RepoStatus::UpToDate,
+                default_branch: "main".to_string(),
+                tags: Vec::new(),
+                local_path: None,
+            });
 
         // Ensure child exists in repos
-        repos_map.entry(dep.child.clone()).or_insert_with(|| RepoNode {
-            name: dep.child.clone(),
-            full_name: dep.child.clone(),
-            status: RepoStatus::UpToDate,
-            default_branch: "main".to_string(),
-            tags: Vec::new(),
-            local_path: Some(dep.child_path.clone()),
-        });
+        repos_map
+            .entry(dep.child.clone())
+            .or_insert_with(|| RepoNode {
+                name: dep.child.clone(),
+                full_name: dep.child.clone(),
+                status: RepoStatus::UpToDate,
+                default_branch: "main".to_string(),
+                tags: Vec::new(),
+                local_path: Some(dep.child_path.clone()),
+            });
 
         // Add dependency edge
         edges.push(DependencyEdge {
@@ -106,10 +110,7 @@ fn apply_config_overrides(
         // Ensure repo exists in map
         let repo = repos_map.entry(name.clone()).or_insert_with(|| RepoNode {
             name: name.clone(),
-            full_name: format!(
-                "{}/{}",
-                config.workspace.github_org, name
-            ),
+            full_name: format!("{}/{}", config.workspace.github_org, name),
             status: RepoStatus::UpToDate,
             default_branch: config.workspace.default_branch.clone(),
             tags: Vec::new(),
@@ -249,10 +250,7 @@ mod tests {
         )
         .unwrap();
 
-        let org_repos = vec![
-            make_org_repo("core-lib"),
-            make_org_repo("api-service"),
-        ];
+        let org_repos = vec![make_org_repo("core-lib"), make_org_repo("api-service")];
 
         let mut config = minimal_config();
         config.discovery.scan_org_repos = true;

@@ -1,4 +1,5 @@
 pub mod cascade;
+pub mod commands;
 pub mod config;
 pub mod db;
 pub mod discovery;
@@ -7,9 +8,28 @@ pub mod graph;
 pub mod poller;
 pub mod types;
 
+use commands::AppState;
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        .manage(AppState::new())
+        .invoke_handler(tauri::generate_handler![
+            commands::auth::github_auth,
+            commands::auth::get_auth_status,
+            commands::graph::discover_repos,
+            commands::graph::get_graph,
+            commands::graph::refresh_graph,
+            commands::detail::get_repo_detail,
+            commands::events::get_events,
+            commands::cascade::preview_cascade,
+            commands::cascade::execute_cascade,
+            commands::cascade::get_drift,
+            commands::cascade::preview_batch,
+            commands::cascade::execute_batch,
+            commands::config::get_config,
+            commands::config::save_config,
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }

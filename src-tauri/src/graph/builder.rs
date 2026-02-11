@@ -21,12 +21,8 @@ impl GraphBuilder {
 
     /// Topological sort: returns repo names in dependency order
     /// (dependencies first, dependents last).
-    pub fn topological_sort(
-        nodes: &[RepoNode],
-        edges: &[DependencyEdge],
-    ) -> Result<Vec<String>> {
-        let node_names: HashSet<String> =
-            nodes.iter().map(|n| n.name.clone()).collect();
+    pub fn topological_sort(nodes: &[RepoNode], edges: &[DependencyEdge]) -> Result<Vec<String>> {
+        let node_names: HashSet<String> = nodes.iter().map(|n| n.name.clone()).collect();
 
         // Build adjacency list and in-degree map
         // edge: from_repo depends on to_repo
@@ -40,9 +36,7 @@ impl GraphBuilder {
         }
 
         for edge in edges {
-            if node_names.contains(&edge.from_repo)
-                && node_names.contains(&edge.to_repo)
-            {
+            if node_names.contains(&edge.from_repo) && node_names.contains(&edge.to_repo) {
                 // to_repo -> from_repo (dependency before dependent)
                 adj.entry(edge.to_repo.clone())
                     .or_default()
@@ -142,8 +136,9 @@ impl GraphBuilder {
             let key = (edge.from_repo.clone(), edge.to_repo.clone());
             if edge_set.contains(&key) {
                 // Update existing edge
-                if let Some(existing_edge) =
-                    edges.iter_mut().find(|e| e.from_repo == edge.from_repo && e.to_repo == edge.to_repo)
+                if let Some(existing_edge) = edges
+                    .iter_mut()
+                    .find(|e| e.from_repo == edge.from_repo && e.to_repo == edge.to_repo)
                 {
                     existing_edge.current_commit = edge.current_commit.clone();
                     existing_edge.latest_commit = edge.latest_commit.clone();
@@ -275,8 +270,7 @@ mod tests {
         let new_repos = vec![make_node("c")];
         let new_edges = vec![make_edge("c", "a")];
 
-        let updated =
-            GraphBuilder::incremental_update(&initial, &new_repos, &new_edges);
+        let updated = GraphBuilder::incremental_update(&initial, &new_repos, &new_edges);
 
         assert_eq!(updated.nodes.len(), 3);
         assert_eq!(updated.edges.len(), 2);

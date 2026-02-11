@@ -5,10 +5,7 @@ pub struct DriftDetector;
 
 impl DriftDetector {
     /// Compute drift info for all stale edges.
-    pub fn detect(
-        edges: &[DependencyEdge],
-        nodes: &[RepoNode],
-    ) -> Vec<DriftInfo> {
+    pub fn detect(edges: &[DependencyEdge], nodes: &[RepoNode]) -> Vec<DriftInfo> {
         edges
             .iter()
             .filter(|e| e.is_stale)
@@ -113,8 +110,12 @@ mod tests {
 
         let drift = DriftDetector::detect(&edges, &nodes);
         assert_eq!(drift.len(), 2);
-        assert!(drift.iter().any(|d| d.repo_name == "web-app" && d.dependency == "core-lib"));
-        assert!(drift.iter().any(|d| d.repo_name == "web-app" && d.dependency == "shared"));
+        assert!(drift
+            .iter()
+            .any(|d| d.repo_name == "web-app" && d.dependency == "core-lib"));
+        assert!(drift
+            .iter()
+            .any(|d| d.repo_name == "web-app" && d.dependency == "shared"));
     }
 
     #[test]
@@ -130,22 +131,15 @@ mod tests {
         let edges = vec![make_edge("web-app", "core-lib", true)];
 
         let mut commits = HashMap::new();
-        commits.insert(
-            ("web-app".to_string(), "core-lib".to_string()),
-            5,
-        );
+        commits.insert(("web-app".to_string(), "core-lib".to_string()), 5);
 
         let mut time = HashMap::new();
-        time.insert(
-            ("web-app".to_string(), "core-lib".to_string()),
-            48.5,
-        );
+        time.insert(("web-app".to_string(), "core-lib".to_string()), 48.5);
 
         let mut ci = HashMap::new();
         ci.insert("core-lib".to_string(), CiStatus::Passing);
 
-        let drift =
-            DriftDetector::detect_with_details(&edges, &commits, &time, &ci);
+        let drift = DriftDetector::detect_with_details(&edges, &commits, &time, &ci);
 
         assert_eq!(drift.len(), 1);
         assert_eq!(drift[0].commits_behind, 5);

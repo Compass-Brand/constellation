@@ -162,10 +162,7 @@ mod tests {
 
         Mock::given(method("GET"))
             .and(path("/user"))
-            .respond_with(
-                ResponseTemplate::new(200)
-                    .set_body_json(mock_author_json("octocat", 1)),
-            )
+            .respond_with(ResponseTemplate::new(200).set_body_json(mock_author_json("octocat", 1)))
             .mount(&server)
             .await;
 
@@ -243,9 +240,6 @@ mod tests {
         let client = GitHubClient::new();
         let result = client.client();
         assert!(result.is_err());
-        assert_eq!(
-            result.unwrap_err().to_string(),
-            "not authenticated"
-        );
+        assert_eq!(result.unwrap_err().to_string(), "not authenticated");
     }
 }

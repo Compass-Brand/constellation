@@ -26,8 +26,7 @@ impl CascadePreviewBuilder {
                 .push(edge.from_repo.clone());
         }
 
-        let node_set: HashSet<String> =
-            nodes.iter().map(|n| n.name.clone()).collect();
+        let node_set: HashSet<String> = nodes.iter().map(|n| n.name.clone()).collect();
 
         // BFS upward from trigger repo
         let mut paths = Vec::new();
@@ -47,14 +46,8 @@ impl CascadePreviewBuilder {
                         continue;
                     }
 
-                    let branch_name = format!(
-                        "{branch_prefix}update-{}-in-{}",
-                        current, parent
-                    );
-                    let pr_title = format!(
-                        "chore: update {} submodule pointer",
-                        current
-                    );
+                    let branch_name = format!("{branch_prefix}update-{}-in-{}", current, parent);
+                    let pr_title = format!("chore: update {} submodule pointer", current);
 
                     paths.push(CascadePath {
                         from_repo: current.clone(),
@@ -113,12 +106,7 @@ mod tests {
         let nodes = vec![make_node("A"), make_node("B"), make_node("C")];
         let edges = vec![make_edge("B", "A"), make_edge("C", "B")];
 
-        let preview = CascadePreviewBuilder::preview(
-            "A",
-            &nodes,
-            &edges,
-            "constellation/",
-        );
+        let preview = CascadePreviewBuilder::preview("A", &nodes, &edges, "constellation/");
 
         assert_eq!(preview.trigger_repo, "A");
         assert_eq!(preview.paths.len(), 2);
@@ -150,12 +138,7 @@ mod tests {
             make_edge("D", "C"),
         ];
 
-        let preview = CascadePreviewBuilder::preview(
-            "A",
-            &nodes,
-            &edges,
-            "constellation/",
-        );
+        let preview = CascadePreviewBuilder::preview("A", &nodes, &edges, "constellation/");
 
         assert_eq!(preview.trigger_repo, "A");
 
@@ -163,11 +146,7 @@ mod tests {
         assert!(preview.paths.len() >= 3);
 
         // D should appear exactly once as a target
-        let d_targets: Vec<_> = preview
-            .paths
-            .iter()
-            .filter(|p| p.to_repo == "D")
-            .collect();
+        let d_targets: Vec<_> = preview.paths.iter().filter(|p| p.to_repo == "D").collect();
         assert_eq!(d_targets.len(), 1);
     }
 
@@ -177,12 +156,7 @@ mod tests {
         let edges = vec![make_edge("B", "A")];
 
         // B is a leaf (nothing depends on B)
-        let preview = CascadePreviewBuilder::preview(
-            "B",
-            &nodes,
-            &edges,
-            "constellation/",
-        );
+        let preview = CascadePreviewBuilder::preview("B", &nodes, &edges, "constellation/");
 
         assert_eq!(preview.paths.len(), 0);
         assert_eq!(preview.total_prs, 0);
@@ -193,12 +167,7 @@ mod tests {
         let nodes = vec![make_node("core"), make_node("app")];
         let edges = vec![make_edge("app", "core")];
 
-        let preview = CascadePreviewBuilder::preview(
-            "core",
-            &nodes,
-            &edges,
-            "constellation/",
-        );
+        let preview = CascadePreviewBuilder::preview("core", &nodes, &edges, "constellation/");
 
         assert_eq!(preview.paths.len(), 1);
         assert!(preview.paths[0].branch_name.starts_with("constellation/"));

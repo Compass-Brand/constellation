@@ -2,8 +2,8 @@ use anyhow::{Context, Result};
 use rusqlite::{params, Connection};
 
 use crate::types::{
-    CascadeResult, CreatedPr, DependencyEdge, DepType, Event, EventFilter,
-    EventType, OperationStatus, RepoNode, RepoStatus,
+    CascadeResult, CreatedPr, DepType, DependencyEdge, Event, EventFilter, EventType,
+    OperationStatus, RepoNode, RepoStatus,
 };
 
 use super::schema::init_schema;
@@ -16,16 +16,14 @@ pub struct Database {
 impl Database {
     /// Open an in-memory database (for testing).
     pub fn open_in_memory() -> Result<Self> {
-        let conn = Connection::open_in_memory()
-            .context("failed to open in-memory database")?;
+        let conn = Connection::open_in_memory().context("failed to open in-memory database")?;
         init_schema(&conn)?;
         Ok(Self { conn })
     }
 
     /// Open a database at the given file path.
     pub fn open(path: &str) -> Result<Self> {
-        let conn =
-            Connection::open(path).context("failed to open database")?;
+        let conn = Connection::open(path).context("failed to open database")?;
         init_schema(&conn)?;
         Ok(Self { conn })
     }
@@ -65,9 +63,9 @@ impl Database {
     }
 
     pub fn get_all_repos(&self) -> Result<Vec<RepoNode>> {
-        let mut stmt = self
-            .conn
-            .prepare("SELECT name, full_name, status, default_branch, tags, local_path FROM repos")?;
+        let mut stmt = self.conn.prepare(
+            "SELECT name, full_name, status, default_branch, tags, local_path FROM repos",
+        )?;
 
         let repos = stmt
             .query_map([], |row| {
@@ -83,20 +81,21 @@ impl Database {
                 ))
             })?
             .filter_map(|r| r.ok())
-            .map(|(name, full_name, status_str, default_branch, tags_str, local_path)| {
-                let status: RepoStatus =
-                    serde_json::from_str(&status_str).unwrap_or(RepoStatus::UpToDate);
-                let tags: Vec<String> =
-                    serde_json::from_str(&tags_str).unwrap_or_default();
-                RepoNode {
-                    name,
-                    full_name,
-                    status,
-                    default_branch,
-                    tags,
-                    local_path,
-                }
-            })
+            .map(
+                |(name, full_name, status_str, default_branch, tags_str, local_path)| {
+                    let status: RepoStatus =
+                        serde_json::from_str(&status_str).unwrap_or(RepoStatus::UpToDate);
+                    let tags: Vec<String> = serde_json::from_str(&tags_str).unwrap_or_default();
+                    RepoNode {
+                        name,
+                        full_name,
+                        status,
+                        default_branch,
+                        tags,
+                        local_path,
+                    }
+                },
+            )
             .collect();
 
         Ok(repos)
@@ -145,8 +144,7 @@ impl Database {
             })?
             .filter_map(|r| r.ok())
             .map(|(from, to, dt, cur, lat, stale)| {
-                let dep_type: DepType =
-                    serde_json::from_str(&dt).unwrap_or(DepType::Submodule);
+                let dep_type: DepType = serde_json::from_str(&dt).unwrap_or(DepType::Submodule);
                 DependencyEdge {
                     from_repo: from,
                     to_repo: to,
@@ -182,17 +180,19 @@ impl Database {
     }
 
     pub fn query_events(&self, filter: &EventFilter) -> Result<Vec<Event>> {
-        let mut sql = "SELECT id, event_type, repo_name, description, url, timestamp FROM events WHERE 1=1".to_string();
+        let mut sql =
+            "SELECT id, event_type, repo_name, description, url, timestamp FROM events WHERE 1=1"
+                .to_string();
         let mut param_values: Vec<Box<dyn rusqlite::types::ToSql>> = Vec::new();
 
         if let Some(ref repos) = filter.repo_names {
             if !repos.is_empty() {
-                let placeholders: Vec<String> =
-                    repos.iter().enumerate().map(|(i, _)| format!("?{}", i + 1)).collect();
-                sql.push_str(&format!(
-                    " AND repo_name IN ({})",
-                    placeholders.join(", ")
-                ));
+                let placeholders: Vec<String> = repos
+                    .iter()
+                    .enumerate()
+                    .map(|(i, _)| format!("?{}", i + 1))
+                    .collect();
+                sql.push_str(&format!(" AND repo_name IN ({})", placeholders.join(", ")));
                 for r in repos {
                     param_values.push(Box::new(r.clone()));
                 }
@@ -207,10 +207,7 @@ impl Database {
                     .enumerate()
                     .map(|(i, _)| format!("?{}", offset + i + 1))
                     .collect();
-                sql.push_str(&format!(
-                    " AND event_type IN ({})",
-                    placeholders.join(", ")
-                ));
+                sql.push_str(&format!(" AND event_type IN ({})", placeholders.join(", ")));
                 for t in types {
                     // Wrap in quotes to match JSON-serialized enum format
                     param_values.push(Box::new(format!("\"{t}\"")));
@@ -249,8 +246,7 @@ impl Database {
             })?
             .filter_map(|r| r.ok())
             .map(|(id, et, repo, desc, url, ts)| {
-                let event_type: EventType =
-                    serde_json::from_str(&et).unwrap_or(EventType::Push);
+                let event_type: EventType = serde_json::from_str(&et).unwrap_or(EventType::Push);
                 Event {
                     id,
                     event_type,
@@ -316,8 +312,7 @@ impl Database {
             Some((id, status_str, prs_str)) => {
                 let status: OperationStatus =
                     serde_json::from_str(&status_str).unwrap_or(OperationStatus::Failed);
-                let prs: Vec<CreatedPr> =
-                    serde_json::from_str(&prs_str).unwrap_or_default();
+                let prs: Vec<CreatedPr> = serde_json::from_str(&prs_str).unwrap_or_default();
 
                 Ok(Some(CascadeResult {
                     cascade_id: id,

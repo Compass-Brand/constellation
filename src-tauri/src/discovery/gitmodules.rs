@@ -79,16 +79,16 @@ fn repo_name_from_url(url: &str) -> Option<String> {
 
     // SSH: git@github.com:org/repo
     if let Some(rest) = cleaned.strip_prefix("git@github.com:") {
-        return rest.split('/').last().map(|s| s.to_string());
+        return rest.split('/').next_back().map(|s| s.to_string());
     }
 
     // HTTPS: https://github.com/org/repo
     if cleaned.contains("github.com") {
-        return cleaned.split('/').last().map(|s| s.to_string());
+        return cleaned.split('/').next_back().map(|s| s.to_string());
     }
 
     // Fallback: last path segment
-    cleaned.split('/').last().map(|s| s.to_string())
+    cleaned.split('/').next_back().map(|s| s.to_string())
 }
 
 /// Scan .gitmodules recursively starting from workspace root.
@@ -130,8 +130,7 @@ fn scan_dir_recursive(
     let entries = parse_gitmodules(&content);
 
     for entry in &entries {
-        let child_name =
-            repo_name_from_url(&entry.url).unwrap_or_else(|| entry.name.clone());
+        let child_name = repo_name_from_url(&entry.url).unwrap_or_else(|| entry.name.clone());
 
         deps.push(DiscoveredDep {
             parent: parent_name.clone(),
@@ -227,7 +226,10 @@ mod tests {
         assert_eq!(deps.len(), 3);
 
         let root_name = root_path.file_name().unwrap().to_string_lossy();
-        let root_deps: Vec<_> = deps.iter().filter(|d| d.parent == root_name.as_ref()).collect();
+        let root_deps: Vec<_> = deps
+            .iter()
+            .filter(|d| d.parent == root_name.as_ref())
+            .collect();
         assert_eq!(root_deps.len(), 2);
 
         let child_a_deps: Vec<_> = deps.iter().filter(|d| d.parent == "child-a").collect();
