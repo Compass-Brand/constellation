@@ -316,6 +316,20 @@ fn default_true() -> bool {
     true
 }
 
+// === Onboarding ===
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
+pub struct OrgInfo {
+    pub name: String,
+    pub avatar_url: String,
+}
+
+#[derive(Debug, Serialize, Deserialize, Clone)]
+pub struct LocalScanResult {
+    pub repos: Vec<String>,
+    pub dependencies: std::collections::HashMap<String, Vec<String>>,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -366,6 +380,35 @@ mod tests {
         assert_eq!(graph.nodes.len(), 1);
         assert_eq!(graph.nodes[0].name, "repo-a");
         assert_eq!(graph.nodes[0].status, RepoStatus::UpToDate);
+    }
+
+    #[test]
+    fn should_serialize_org_info() {
+        let org = OrgInfo {
+            name: "Compass-Brand".to_string(),
+            avatar_url: "https://avatars.githubusercontent.com/u/123".to_string(),
+        };
+        let json = serde_json::to_string(&org).unwrap();
+        assert!(json.contains("Compass-Brand"));
+        assert!(json.contains("avatar_url"));
+
+        let deserialized: OrgInfo = serde_json::from_str(&json).unwrap();
+        assert_eq!(deserialized.name, "Compass-Brand");
+    }
+
+    #[test]
+    fn should_serialize_local_scan_result() {
+        let mut dependencies = std::collections::HashMap::new();
+        dependencies.insert("repo-b".to_string(), vec!["repo-a".to_string()]);
+
+        let result = LocalScanResult {
+            repos: vec!["repo-a".to_string(), "repo-b".to_string()],
+            dependencies,
+        };
+        let json = serde_json::to_string(&result).unwrap();
+        let deserialized: LocalScanResult = serde_json::from_str(&json).unwrap();
+        assert_eq!(deserialized.repos.len(), 2);
+        assert_eq!(deserialized.dependencies["repo-b"], vec!["repo-a"]);
     }
 
     #[test]
