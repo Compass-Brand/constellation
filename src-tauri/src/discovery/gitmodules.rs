@@ -110,6 +110,8 @@ fn scan_dir_recursive(
     let gitmodules_path = dir.join(".gitmodules");
 
     if !gitmodules_path.exists() {
+        // No .gitmodules at this level — scan immediate children
+        scan_immediate_children(dir, deps, visited)?;
         return Ok(());
     }
 
@@ -143,6 +145,33 @@ fn scan_dir_recursive(
         let submodule_dir = dir.join(&entry.path);
         if submodule_dir.exists() && submodule_dir.is_dir() {
             scan_dir_recursive(&submodule_dir, deps, visited)?;
+        }
+    }
+
+    Ok(())
+}
+
+/// When a directory has no .gitmodules, check its immediate children for .gitmodules files.
+/// This handles the case where the user selects a parent workspace directory
+/// that contains repo directories with their own submodules.
+fn scan_immediate_children(
+    dir: &Path,
+    deps: &mut Vec<DiscoveredDep>,
+    visited: &mut HashMap<String, bool>,
+) -> Result<()> {
+    let entries = match std::fs::read_dir(dir) {
+        Ok(entries) => entries,
+        Err(_) => return Ok(()),
+    };
+
+    for entry in entries {
+        let entry = match entry {
+            Ok(e) => e,
+            Err(_) => continue,
+        };
+        let child_path = entry.path();
+        if child_path.is_dir() {
+            scan_dir_recursive(&child_path, deps, visited)?;
         }
     }
 
@@ -264,5 +293,52 @@ mod tests {
         let dir = TempDir::new().unwrap();
         let deps = scan_gitmodules(dir.path()).unwrap();
         assert!(deps.is_empty());
+    }
+
+    #[test]
+    fn should_discover_gitmodules_in_immediate_child_directories() {
+        // Simulates workspace structure:
+        // parent/              <-- user selects this (no .gitmodules here)
+        // ├── child-repo/      <-- this has .gitmodules
+        // │   ├── .gitmodules  (submodule "forge", submodule "engine")
+        // │   ├── forge/
+        // │   └── engine/
+        // └── other-dir/       <-- no .gitmodules
+        let root = TempDir::new().unwrap();
+        let root_path = root.path();
+
+        // Root has NO .gitmodules
+        // Create child-repo with .gitmodules
+        let child_repo = root_path.join("child-repo");
+        fs::create_dir_all(&child_repo).unwrap();
+        fs::write(
+            child_repo.join(".gitmodules"),
+            r#"
+[submodule "forge"]
+    path = forge
+    url = https://github.com/org/forge.git
+[submodule "engine"]
+    path = engine
+    url = https://github.com/org/engine.git
+"#,
+        )
+        .unwrap();
+
+        // Create submodule directories
+        fs::create_dir_all(child_repo.join("forge")).unwrap();
+        fs::create_dir_all(child_repo.join("engine")).unwrap();
+
+        // Create another child dir with no .gitmodules
+        fs::create_dir_all(root_path.join("other-dir")).unwrap();
+
+        let deps = scan_gitmodules(root_path).unwrap();
+
+        // child-repo has 2 submodules
+        assert_eq!(deps.len(), 2);
+        assert!(deps.iter().all(|d| d.parent == "child-repo"));
+
+        let child_names: Vec<&str> = deps.iter().map(|d| d.child.as_str()).collect();
+        assert!(child_names.contains(&"forge"));
+        assert!(child_names.contains(&"engine"));
     }
 }
