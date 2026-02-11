@@ -36,6 +36,7 @@ pub fn run() {
             commands::cascade::execute_batch,
             commands::config::get_config,
             commands::config::save_config,
+            commands::onboarding::list_user_orgs,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

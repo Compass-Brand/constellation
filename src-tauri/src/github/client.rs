@@ -2,7 +2,7 @@ use anyhow::{Context, Result};
 use octocrab::Octocrab;
 use thiserror::Error;
 
-use crate::types::AuthStatus;
+use crate::types::{AuthStatus, OrgInfo};
 
 #[derive(Debug, Error)]
 pub enum GitHubError {
@@ -99,6 +99,30 @@ impl GitHubClient {
         }
 
         Ok(remaining)
+    }
+
+    /// List organizations for the authenticated user.
+    pub async fn list_user_orgs(&self) -> Result<Vec<OrgInfo>> {
+        let client = self.client()?;
+        let orgs: Vec<serde_json::Value> = client
+            .get("/user/orgs", None::<&()>)
+            .await
+            .map_err(|e| GitHubError::Api(e.to_string()))?;
+
+        let result = orgs
+            .into_iter()
+            .filter_map(|org| {
+                let name = org.get("login")?.as_str()?.to_string();
+                let avatar_url = org
+                    .get("avatar_url")
+                    .and_then(|v| v.as_str())
+                    .unwrap_or("")
+                    .to_string();
+                Some(OrgInfo { name, avatar_url })
+            })
+            .collect();
+
+        Ok(result)
     }
 }
 
@@ -241,5 +265,51 @@ mod tests {
         let result = client.client();
         assert!(result.is_err());
         assert_eq!(result.unwrap_err().to_string(), "not authenticated");
+    }
+
+    #[tokio::test]
+    async fn should_list_user_orgs() {
+        let server = MockServer::start().await;
+
+        Mock::given(method("GET"))
+            .and(path("/user/orgs"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!([
+                {
+                    "login": "Compass-Brand",
+                    "id": 100,
+                    "avatar_url": "https://avatars.githubusercontent.com/u/100"
+                },
+                {
+                    "login": "Other-Org",
+                    "id": 200,
+                    "avatar_url": "https://avatars.githubusercontent.com/u/200"
+                }
+            ])))
+            .mount(&server)
+            .await;
+
+        let client = build_client_with_mock(&server).await;
+        let orgs = client.list_user_orgs().await.unwrap();
+
+        assert_eq!(orgs.len(), 2);
+        assert_eq!(orgs[0].name, "Compass-Brand");
+        assert!(orgs[0].avatar_url.contains("100"));
+        assert_eq!(orgs[1].name, "Other-Org");
+    }
+
+    #[tokio::test]
+    async fn should_return_empty_when_no_orgs() {
+        let server = MockServer::start().await;
+
+        Mock::given(method("GET"))
+            .and(path("/user/orgs"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!([])))
+            .mount(&server)
+            .await;
+
+        let client = build_client_with_mock(&server).await;
+        let orgs = client.list_user_orgs().await.unwrap();
+
+        assert!(orgs.is_empty());
     }
 }
