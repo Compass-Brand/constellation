@@ -30,9 +30,14 @@ export default defineConfig(async () => ({
         "**/node_modules/**",
         "**/target/**",
         "**/.git/**",
-        "**/.worktrees/**",
+        // NOTE: Don't ignore .worktrees here — when running from a worktree,
+        // this pattern matches the project's own absolute path and breaks HMR.
+        "**/dist/**",
+        "**/.claude/**",
       ],
       usePolling: false,
+      // Reduce file handle pressure on Windows
+      interval: 1000,
     },
     fs: {
       strict: false,
