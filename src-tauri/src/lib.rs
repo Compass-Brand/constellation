@@ -1,3 +1,4 @@
+pub mod cascade;
 pub mod config;
 pub mod db;
 pub mod discovery;
