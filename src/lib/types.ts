@@ -144,6 +144,18 @@ export interface BatchResult {
   error?: string;
 }
 
+// === Onboarding ===
+
+export interface OrgInfo {
+  name: string;
+  avatar_url: string;
+}
+
+export interface LocalScanResult {
+  repos: string[];
+  dependencies: Record<string, string[]>;
+}
+
 // === Config ===
 
 export interface ConstellationConfig {
