@@ -1,4 +1,5 @@
 use anyhow::{Context, Result};
+use rusqlite::OptionalExtension;
 use rusqlite::{params, Connection};
 
 use crate::types::{
@@ -324,6 +325,24 @@ impl Database {
             None => Ok(None),
         }
     }
+
+    // === App Settings ===
+
+    pub fn save_workspace_path(&self, path: &str) -> Result<()> {
+        self.conn.execute(
+            "INSERT OR REPLACE INTO app_settings (key, value) VALUES ('workspace_path', ?1)",
+            [path],
+        )?;
+        Ok(())
+    }
+
+    pub fn get_workspace_path(&self) -> Result<Option<String>> {
+        let mut stmt = self
+            .conn
+            .prepare("SELECT value FROM app_settings WHERE key = 'workspace_path'")?;
+        let result = stmt.query_row([], |row| row.get(0)).optional()?;
+        Ok(result)
+    }
 }
 
 #[cfg(test)]
@@ -553,5 +572,29 @@ mod tests {
         let db = test_db();
         let result = db.get_cascade("nonexistent").unwrap();
         assert!(result.is_none());
+    }
+
+    #[test]
+    fn should_save_and_get_workspace_path() {
+        let db = test_db();
+        db.save_workspace_path("C:/Users/me/workspace").unwrap();
+        let path = db.get_workspace_path().unwrap();
+        assert_eq!(path, Some("C:/Users/me/workspace".to_string()));
+    }
+
+    #[test]
+    fn should_return_none_when_no_workspace_path() {
+        let db = test_db();
+        let path = db.get_workspace_path().unwrap();
+        assert_eq!(path, None);
+    }
+
+    #[test]
+    fn should_overwrite_workspace_path() {
+        let db = test_db();
+        db.save_workspace_path("C:/old/path").unwrap();
+        db.save_workspace_path("C:/new/path").unwrap();
+        let path = db.get_workspace_path().unwrap();
+        assert_eq!(path, Some("C:/new/path".to_string()));
     }
 }

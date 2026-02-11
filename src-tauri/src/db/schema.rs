@@ -39,6 +39,12 @@ const CREATE_EVENTS_IDX_TIMESTAMP: &str =
 const CREATE_EVENTS_IDX_REPO: &str =
     "CREATE INDEX IF NOT EXISTS idx_events_repo ON events(repo_name)";
 
+const CREATE_APP_SETTINGS: &str = "
+CREATE TABLE IF NOT EXISTS app_settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+)";
+
 const CREATE_CASCADE_HISTORY: &str = "
 CREATE TABLE IF NOT EXISTS cascade_history (
     cascade_id TEXT PRIMARY KEY,
@@ -66,6 +72,8 @@ pub fn init_schema(conn: &Connection) -> Result<()> {
         .context("failed to create events repo index")?;
     conn.execute_batch(CREATE_CASCADE_HISTORY)
         .context("failed to create cascade_history table")?;
+    conn.execute_batch(CREATE_APP_SETTINGS)
+        .context("failed to create app_settings table")?;
 
     Ok(())
 }
