@@ -1,4 +1,5 @@
 pub mod config;
+pub mod github;
 pub mod types;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
