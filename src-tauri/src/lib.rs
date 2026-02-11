@@ -38,6 +38,9 @@ pub fn run() {
             commands::config::save_config,
             commands::onboarding::list_user_orgs,
             commands::onboarding::list_org_repos_standalone,
+            commands::onboarding::scan_local_directory,
+            commands::onboarding::save_workspace_path,
+            commands::onboarding::get_workspace_path,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
