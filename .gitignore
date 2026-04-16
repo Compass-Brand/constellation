@@ -38,10 +38,6 @@ coverage/
 .claude/settings.local.json
 .claude/scratchpad/
 
-# Other AI tools (local state, auth tokens, history)
-.codex/
-.opencode/
-
 # Worktrees
 .worktrees/
 
