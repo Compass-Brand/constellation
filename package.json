@@ -11,6 +11,10 @@
     "tauri:dev": "tauri dev --features mcp-bridge",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:api": "playwright test -c playwright.api.config.ts",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:debug": "playwright test --debug",
     "lint": "eslint src/"
   },
   "dependencies": {
@@ -27,8 +31,11 @@
     "tailwind-merge": "^3.4.0"
   },
   "devDependencies": {
+    "@faker-js/faker": "^9.9.0",
+    "@playwright/test": "^1.56.1",
     "@tailwindcss/vite": "^4.1.18",
     "@tauri-apps/cli": "^2.10.0",
+    "@seontechnologies/playwright-utils": "^3.14.0",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.1.0",
     "@testing-library/user-event": "^14.6.1",

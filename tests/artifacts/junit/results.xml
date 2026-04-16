@@ -1,0 +1,18 @@
+<testsuites id="" name="" tests="5" failures="0" skipped="0" errors="0" time="14.687091">
+<testsuite name="app-bootstrap-flow.spec.ts" timestamp="2026-02-24T19:22:31.383Z" hostname="" tests="2" failures="0" skipped="0" time="2.715" errors="0">
+<testcase name="Application bootstrap journey › [P0] Given an authenticated user without workspace When bootstrap runs Then onboarding is shown" classname="app-bootstrap-flow.spec.ts" time="1.293">
+</testcase>
+<testcase name="Application bootstrap journey › [P1] Given an authenticated user with workspace When bootstrap runs Then dashboard is shown" classname="app-bootstrap-flow.spec.ts" time="1.422">
+</testcase>
+</testsuite>
+<testsuite name="cascade-batch-journeys.spec.ts" timestamp="2026-02-24T19:22:31.383Z" hostname="" tests="2" failures="0" skipped="0" time="3.151" errors="0">
+<testcase name="Cascade and batch execution journeys › [P0] Given a selected repo When cascade preview and execute are requested Then execution status is successful" classname="cascade-batch-journeys.spec.ts" time="1.533">
+</testcase>
+<testcase name="Cascade and batch execution journeys › [P1] Given a batch execution failure When execute is requested Then partial failure is surfaced to the operator" classname="cascade-batch-journeys.spec.ts" time="1.618">
+</testcase>
+</testsuite>
+<testsuite name="example.spec.ts" timestamp="2026-02-24T19:22:31.383Z" hostname="" tests="1" failures="0" skipped="0" time="1.425" errors="0">
+<testcase name="Given a mocked profile API When the page bootstraps Then the user name is rendered via data-testid" classname="example.spec.ts" time="1.425">
+</testcase>
+</testsuite>
+</testsuites>

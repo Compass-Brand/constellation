@@ -10,6 +10,8 @@ import { LocalDirectoryStep } from "./LocalDirectoryStep";
 import { RepoSelectionStep } from "./RepoSelectionStep";
 import { DependencyEditorStep } from "./DependencyEditorStep";
 import { ConfirmStep } from "./ConfirmStep";
+import { AmbientBackground } from "./AmbientBackground";
+import compassLogo from "@/assets/compass-logo.svg";
 
 interface OnboardingWizardProps {
   readonly onComplete: () => void;
@@ -127,37 +129,45 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
   };
 
   return (
-    <div className="flex h-full flex-col bg-cream" data-testid="onboarding-wizard">
-      <StepIndicator currentStep={state.step} totalSteps={5} />
+    <div className="relative flex h-full flex-col bg-cream" data-testid="onboarding-wizard">
+      <AmbientBackground />
+      <img src={compassLogo} alt="Compass Brand" className="relative z-10 mx-auto mb-4 mt-6 h-14 w-14" />
+      <div className="relative z-10">
+        <StepIndicator currentStep={state.step} totalSteps={5} />
+      </div>
 
-      <div className="flex-1 overflow-y-auto px-8 py-6">
-        {state.step === 1 && (
-          <OrgStep
-            orgs={orgListQuery.data ?? []}
-            isLoading={orgListQuery.isLoading}
-            selectedOrg={state.org}
-            onSelect={handleOrgSelect}
-          />
-        )}
+      <div className="relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto px-8 py-6">
+        {state.step <= 3 && (
+          <div className="flex flex-1 flex-col items-center justify-center">
+            {state.step === 1 && (
+              <OrgStep
+                orgs={orgListQuery.data ?? []}
+                isLoading={orgListQuery.isLoading}
+                selectedOrg={state.org}
+                onSelect={handleOrgSelect}
+              />
+            )}
 
-        {state.step === 2 && (
-          <LocalDirectoryStep
-            localPath={state.localPath}
-            onSelect={handleLocalSelect}
-            onSkip={handleLocalSkip}
-            isScanning={localScan.isPending}
-          />
-        )}
+            {state.step === 2 && (
+              <LocalDirectoryStep
+                localPath={state.localPath}
+                onSelect={handleLocalSelect}
+                onSkip={handleLocalSkip}
+                isScanning={localScan.isPending}
+              />
+            )}
 
-        {state.step === 3 && (
-          <RepoSelectionStep
-            orgRepos={state.orgRepos}
-            localRepos={state.localRepos}
-            selectedRepos={state.selectedRepos}
-            onToggle={(name) => dispatch({ type: "TOGGLE_REPO", payload: name })}
-            onSelectAll={() => dispatch({ type: "SELECT_ALL_REPOS" })}
-            onDeselectAll={() => dispatch({ type: "DESELECT_ALL_REPOS" })}
-          />
+            {state.step === 3 && (
+              <RepoSelectionStep
+                orgRepos={state.orgRepos}
+                localRepos={state.localRepos}
+                selectedRepos={state.selectedRepos}
+                onToggle={(name) => dispatch({ type: "TOGGLE_REPO", payload: name })}
+                onSelectAll={() => dispatch({ type: "SELECT_ALL_REPOS" })}
+                onDeselectAll={() => dispatch({ type: "DESELECT_ALL_REPOS" })}
+              />
+            )}
+          </div>
         )}
 
         {state.step === 4 && (
@@ -196,7 +206,7 @@ export function OnboardingWizard({ onComplete }: OnboardingWizardProps) {
       </div>
 
       {state.step < 5 && (
-        <div className="flex justify-between border-t border-mist-grey bg-white px-8 py-4">
+        <div className="relative z-10 flex justify-between border-t border-mist-grey bg-white px-8 py-4">
           {state.step > 1 ? (
             <button
               data-testid="wizard-back-button"

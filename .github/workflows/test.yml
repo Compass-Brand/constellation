@@ -1,0 +1,246 @@
+name: Test Pipeline
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  schedule:
+    - cron: "0 2 * * 0"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEFAULT_NODE_VERSION: "24"
+  SHARD_COUNT: "4"
+  P0_PASS_RATE_THRESHOLD: "100"
+  P1_PASS_RATE_THRESHOLD: "95"
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Determine Node version
+        id: node-version
+        shell: bash
+        run: |
+          if [ -f .nvmrc ]; then
+            echo "value=$(tr -d '\r\n' < .nvmrc)" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=${DEFAULT_NODE_VERSION}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ steps.node-version.outputs.value }}
+          cache: "pnpm"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run linter
+        run: pnpm run lint
+
+  test:
+    name: Test (Shard ${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: lint
+
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Determine Node version
+        id: node-version
+        shell: bash
+        run: |
+          if [ -f .nvmrc ]; then
+            echo "value=$(tr -d '\r\n' < .nvmrc)" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=${DEFAULT_NODE_VERSION}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ steps.node-version.outputs.value }}
+          cache: "pnpm"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run tests (shard ${{ matrix.shard }}/4) with retry
+        shell: bash
+        run: |
+          ATTEMPT=1
+          MAX_ATTEMPTS=2
+
+          while [ "$ATTEMPT" -le "$MAX_ATTEMPTS" ]; do
+            echo "Running shard ${{ matrix.shard }}/${SHARD_COUNT} (attempt ${ATTEMPT}/${MAX_ATTEMPTS})"
+            if pnpm run test:e2e -- --shard=${{ matrix.shard }}/${SHARD_COUNT}; then
+              echo "Shard succeeded."
+              exit 0
+            fi
+
+            if [ "$ATTEMPT" -eq "$MAX_ATTEMPTS" ]; then
+              echo "Shard failed after ${MAX_ATTEMPTS} attempts."
+              exit 1
+            fi
+
+            ATTEMPT=$((ATTEMPT + 1))
+            echo "Retrying shard..."
+          done
+
+      - name: Upload failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-failures-shard-${{ matrix.shard }}
+          path: |
+            tests/artifacts/html-report/
+            tests/artifacts/junit/
+            tests/artifacts/test-results/
+          retention-days: 30
+
+  burn-in:
+    name: Burn-In (Flaky Detection)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    needs: test
+    if: github.event_name == 'pull_request' || github.event_name == 'schedule'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Determine Node version
+        id: node-version
+        shell: bash
+        run: |
+          if [ -f .nvmrc ]; then
+            echo "value=$(tr -d '\r\n' < .nvmrc)" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=${DEFAULT_NODE_VERSION}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ steps.node-version.outputs.value }}
+          cache: "pnpm"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('**/pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run burn-in loop (10 iterations)
+        shell: bash
+        run: |
+          echo "Starting burn-in loop for flaky test detection..."
+          for i in $(seq 1 10); do
+            echo "Burn-in iteration ${i}/10"
+            pnpm run test:e2e || exit 1
+          done
+          echo "Burn-in passed: 10/10."
+
+      - name: Upload burn-in failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: burn-in-failures
+          path: |
+            tests/artifacts/html-report/
+            tests/artifacts/junit/
+            tests/artifacts/test-results/
+          retention-days: 30
+
+  report:
+    name: Report & Quality Gates
+    runs-on: ubuntu-latest
+    needs: [test, burn-in]
+    if: always()
+
+    steps:
+      - name: Publish summary and enforce gates
+        shell: bash
+        run: |
+          TEST_RESULT="${{ needs.test.result }}"
+          BURN_IN_RESULT="${{ needs.burn-in.result }}"
+
+          echo "## Test Pipeline Summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Test stage result: ${TEST_RESULT}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Burn-in stage result: ${BURN_IN_RESULT}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Shards: ${SHARD_COUNT}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- P0 pass-rate threshold: ${P0_PASS_RATE_THRESHOLD}%" >> "$GITHUB_STEP_SUMMARY"
+          echo "- P1 pass-rate threshold: ${P1_PASS_RATE_THRESHOLD}%" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Artifacts are uploaded on failure from test and burn-in jobs." >> "$GITHUB_STEP_SUMMARY"
+
+          if [ "$TEST_RESULT" != "success" ]; then
+            echo "Quality gate failed: test stage did not pass."
+            exit 1
+          fi
+
+          if [ "${{ github.event_name }}" = "pull_request" ] || [ "${{ github.event_name }}" = "schedule" ]; then
+            if [ "$BURN_IN_RESULT" != "success" ]; then
+              echo "Quality gate failed: burn-in did not pass."
+              exit 1
+            fi
+          fi
+
+      - name: Notify Slack on failure
+        if: failure() && secrets.SLACK_WEBHOOK_URL != ''
+        shell: bash
+        run: |
+          curl -X POST -H 'Content-type: application/json' \
+            --data "{\"text\":\"❌ CI pipeline failed for ${GITHUB_REPOSITORY} on ${GITHUB_REF_NAME}. Run: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}\"}" \
+            "${{ secrets.SLACK_WEBHOOK_URL }}"

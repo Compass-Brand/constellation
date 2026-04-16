@@ -35,7 +35,7 @@ export function ConfirmStep({
         Confirm workspace
       </h2>
 
-      <div className="flex w-full max-w-2xl gap-6">
+      <div className="flex w-full max-w-4xl gap-6">
         <div className="flex-1 space-y-4">
           <div>
             <label className="mb-1 block text-xs font-medium text-charcoal/60">
@@ -103,7 +103,7 @@ export function ConfirmStep({
           </button>
         </div>
 
-        <div className="flex-1" style={{ minHeight: "300px" }}>
+        <div className="flex-[1.5] min-h-[300px]">
           <MiniGraph repos={repos} dependencies={dependencies} />
         </div>
       </div>

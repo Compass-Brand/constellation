@@ -76,14 +76,14 @@ export function RepoSelectionStep({
           <button
             data-testid="select-all-button"
             onClick={onSelectAll}
-            className="rounded-md bg-charcoal/10 px-3 py-1 text-xs text-charcoal transition-colors hover:bg-charcoal/20"
+            className="rounded-md border border-goldenrod/40 px-3 py-1 text-xs text-goldenrod transition-colors hover:bg-goldenrod/10"
           >
             Select All
           </button>
           <button
             data-testid="deselect-all-button"
             onClick={onDeselectAll}
-            className="rounded-md bg-charcoal/10 px-3 py-1 text-xs text-charcoal transition-colors hover:bg-charcoal/20"
+            className="rounded-md border border-goldenrod/40 px-3 py-1 text-xs text-goldenrod transition-colors hover:bg-goldenrod/10"
           >
             Deselect All
           </button>

@@ -1,0 +1,16 @@
+<testsuites id="" name="" tests="5" failures="0" skipped="0" errors="0" time="8.868181">
+<testsuite name="auth-command.contract.spec.ts" timestamp="2026-02-24T19:22:30.830Z" hostname="" tests="2" failures="0" skipped="0" time="0.252" errors="0">
+<testcase name="Authentication command contract › [P0] Given valid credentials When login is requested Then auth token is returned" classname="auth-command.contract.spec.ts" time="0.147">
+</testcase>
+<testcase name="Authentication command contract › [P1] Given invalid credentials When login is requested Then response is unauthorized" classname="auth-command.contract.spec.ts" time="0.105">
+</testcase>
+</testsuite>
+<testsuite name="cascade-workflow.contract.spec.ts" timestamp="2026-02-24T19:22:30.830Z" hostname="" tests="3" failures="0" skipped="0" time="0.407" errors="0">
+<testcase name="Cascade workflow command contract › [P0] Given a trigger repo When cascade preview is requested Then path and merge order metadata are returned" classname="cascade-workflow.contract.spec.ts" time="0.126">
+</testcase>
+<testcase name="Cascade workflow command contract › [P1] Given a valid cascade id When execute is requested Then execution returns success with created pull requests" classname="cascade-workflow.contract.spec.ts" time="0.145">
+</testcase>
+<testcase name="Cascade workflow command contract › [P2] Given an unknown cascade id When execute is requested Then the endpoint reports a not found error" classname="cascade-workflow.contract.spec.ts" time="0.136">
+</testcase>
+</testsuite>
+</testsuites>

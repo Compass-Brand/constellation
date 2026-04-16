@@ -22,7 +22,7 @@ export function DependencyEditorStep({
   const totalDeps = Object.values(dependencies).reduce((sum, deps) => sum + deps.length, 0);
 
   return (
-    <div className="flex h-full flex-col" data-testid="dependency-editor-step">
+    <div className="flex min-h-0 flex-1 flex-col" data-testid="dependency-editor-step">
       <h2 className="mb-2 text-center font-headline text-2xl font-bold text-charcoal">
         Define dependencies
       </h2>
@@ -60,7 +60,7 @@ export function DependencyEditorStep({
             onRemove={onRemove}
           />
         </div>
-        <div className="w-3/5 rounded-xl border border-mist-grey bg-white p-4 shadow-sm">
+        <div className="w-3/5 min-h-0 rounded-xl border border-mist-grey bg-white p-4 shadow-sm">
           <MiniGraph repos={repos} dependencies={dependencies} hasCycles={hasCycles} />
         </div>
       </div>
