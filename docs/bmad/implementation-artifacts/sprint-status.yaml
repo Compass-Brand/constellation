@@ -1,0 +1,67 @@
+# generated: 2026-02-24
+# project: constellation
+# project_key: NOKEY
+# tracking_system: file-system
+# story_location: C:\Users\Trevor Leigh\Desktop\compass-brand\constellation\docs\bmad\implementation-artifacts
+
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+#
+# Epic Status Transitions:
+#   - backlog → in-progress: Automatically when first story is created (via create-story)
+#   - in-progress → done: Manually when all stories reach 'done' status
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created in stories folder
+#   - in-progress: Developer actively working on implementation
+#   - review: Ready for code review (via Dev's code-review workflow)
+#   - done: Story completed
+#
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+#
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when first story is created
+# - Stories can be worked in parallel if team capacity allows
+# - SM typically creates next story after previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+
+generated: 2026-02-24
+project: constellation
+project_key: NOKEY
+tracking_system: file-system
+story_location: 'C:\Users\Trevor Leigh\Desktop\compass-brand\constellation\docs\bmad\implementation-artifacts'
+
+development_status:
+  epic-1: in-progress
+  1-0-brownfield-refactor-and-compatibility-baseline: done
+  1-1-initialize-cli-workspace-foundation: review
+  1-2-discover-repositories-and-require-confirmation: backlog
+  1-3-visualize-dependency-relationships-and-impact-paths: backlog
+  1-4-retrieve-fast-workspace-health-and-state: backlog
+  epic-1-retrospective: optional
+  epic-2: backlog
+  2-1-generate-deterministic-cascade-plan-preview: backlog
+  2-2-enforce-approval-and-trust-boundaries-before-mutations: backlog
+  2-3-execute-approved-cascade-as-a-trackable-operation: backlog
+  2-4-surface-decision-queue-for-blocked-and-high-risk-operations: backlog
+  epic-2-retrospective: optional
+  epic-3: backlog
+  3-1-persist-checkpoints-and-compensation-trail-per-cascade-step: backlog
+  3-2-resume-failed-cascades-from-last-consistent-checkpoint: backlog
+  3-3-expose-partial-state-diagnostics-and-recovery-guidance: backlog
+  3-4-provide-historical-operation-review-with-filters-and-summaries: backlog
+  epic-3-retrospective: optional
+  epic-4: backlog
+  4-1-detect-and-prioritize-dependency-drift: backlog
+  4-2-provide-stable-machine-readable-automation-contracts: backlog
+  4-3-support-non-interactive-automation-execution: backlog
+  4-4-deliver-upgrade-compatibility-checks-and-migration-guidance: backlog
+  epic-4-retrospective: optional

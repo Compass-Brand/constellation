@@ -1,0 +1,89 @@
+# Team Solutioning Configuration
+# Used by PM orchestrator for parallel design artifact creation
+# Schema: Agent Teams team definition (distinct from team-fullstack.yaml bundle format)
+
+team_name: "{project_name}-solutioning"
+
+orchestrator:
+  agent: pm
+  spawn_profile: "_bmad/bmm/agents/spawns/pm-orchestrator.md"
+  description: "PM orchestrator coordinating parallel solutioning"
+
+teammates:
+  - role: architect
+    spawn_profile: "_bmad/bmm/agents/spawns/architect-teammate.md"
+    subagent_type: "general-purpose"
+    model: "{team_default_model}"
+    # NOTE: Do not set `mode` — team teammates inherit the lead's permissions at spawn time.
+    ownership:
+      - "architecture.md"
+      - "ADRs"
+      - "technical design docs"
+
+  - role: tea
+    spawn_profile: "_bmad/bmm/agents/spawns/tea-teammate.md"
+    subagent_type: "general-purpose"
+    model: "{team_default_model}"
+    ownership:
+      - "test-design documents"
+      - "test framework configs"
+      - "risk assessments"
+
+  - role: ux-designer
+    spawn_profile: "_bmad/bmm/agents/spawns/ux-teammate.md"
+    subagent_type: "general-purpose"
+    model: "{team_default_model}"
+    ownership:
+      - "ux-design.md"
+      - "wireframes"
+      - "component strategy"
+
+cross_cutting_concerns:
+  - concern: "Component naming conventions"
+    owner: architect
+    conformers: [tea, ux-designer]
+    description: "Must be consistent across architecture, UX components, and test fixtures"
+
+  - concern: "Error handling patterns"
+    owner: architect
+    conformers: [tea, ux-designer]
+    description: "Must be testable (TEA), user-friendly (UX), and architecturally sound (Architect)"
+
+  - concern: "Data flow patterns"
+    owner: architect
+    conformers: [tea]
+    description: "Must align between API design (Architect) and test data setup (TEA)"
+
+  - concern: "Accessibility patterns"
+    owner: ux-designer
+    conformers: [tea, architect]
+    description: "Must be designed in (UX), architecturally supported (Architect), and tested (TEA)"
+
+spawn_order:
+  strategy: contract_chain
+  # Architect spawns first, publishes architecture contract
+  # Orchestrator verifies architecture contract
+  # TEA and UX spawn after architecture contract is verified
+  sequence:
+    - phase: 1
+      spawn: [architect]
+      wait_for: "architecture contract published and verified"
+    - phase: 2
+      spawn: [tea, ux-designer]
+      receives: "verified architecture contract from orchestrator"
+      wait_for: "design contracts published"
+    - phase: 3
+      action: "pre_completion_verification"
+      description: "Contract diff across all design artifacts"
+    - phase: 4
+      action: "convergence"
+      description: "Synthesize verified artifacts into epic/story inputs"
+
+language_reinforcement:
+  - "Have a teammate produce this design artifact"
+  - "Assign this design concern to your teammate"
+  - "You are the orchestrator. You do NOT create architecture, test design, or UX artifacts yourself."
+  - "Verify this contract before forwarding to downstream teammates"
+  - "Your Architect teammate will define the component boundaries"
+  - "Your UX teammate will design the user experience"
+  - "Your TEA teammate will assess the test strategy"

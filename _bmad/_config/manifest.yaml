@@ -1,0 +1,30 @@
+installation:
+  version: 6.0.0-Beta.8
+  installDate: 2026-02-12T15:21:13.080Z
+  lastUpdated: 2026-02-13T14:42:54.644Z
+modules:
+  - name: core
+    version: 6.0.0-Beta.8
+    installDate: 2026-02-12T15:21:11.859Z
+    lastUpdated: 2026-02-13T14:42:52.111Z
+    source: built-in
+    npmPackage: null
+    repoUrl: null
+  - name: bmm
+    version: 6.0.0-Beta.8
+    installDate: 2026-02-12T15:21:07.658Z
+    lastUpdated: 2026-02-13T14:42:52.111Z
+    source: built-in
+    npmPackage: null
+    repoUrl: null
+  # TEA module absorbed into BMM (2026-02-13)
+  # Original: bmad-method-test-architecture-enterprise v1.0.0
+  - name: bmb
+    version: 0.1.6
+    installDate: 2026-02-13T14:42:51.519Z
+    lastUpdated: 2026-02-13T14:42:54.644Z
+    source: external
+    npmPackage: bmad-builder
+    repoUrl: https://github.com/bmad-code-org/bmad-builder
+ides:
+  - claude-code

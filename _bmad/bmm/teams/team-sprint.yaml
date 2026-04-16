@@ -1,0 +1,70 @@
+# Team Sprint Configuration
+# Used by SM orchestrator for parallel story implementation
+# Schema: Agent Teams team definition (distinct from team-fullstack.yaml bundle format)
+
+team_name: "{project_name}-sprint-{date}"
+
+orchestrator:
+  agent: sm
+  spawn_profile: "_bmad/bmm/agents/spawns/sm-orchestrator.md"
+  description: "SM orchestrator coordinating parallel story implementation"
+
+teammates:
+  - role: dev
+    spawn_profile: "_bmad/bmm/agents/spawns/dev-teammate.md"
+    subagent_type: "general-purpose"
+    model: "{team_default_model}"
+    # NOTE: Do not set `mode` — team teammates inherit the lead's permissions at spawn time.
+    # Ensure the lead is NOT in Delegate Mode when spawning teammates.
+    # Ownership boundaries populated at spawn time from story File List
+    # One dev teammate spawned per parallelizable story
+    spawn_per: story  # One teammate per story
+
+  # TEA reviewer (Epic 3: Parallel Test Review)
+  - role: tea-reviewer
+    spawn_profile: "_bmad/bmm/agents/spawns/tea-teammate.md"
+    subagent_type: "general-purpose"
+    model: "{team_default_model}"
+    # NOTE: Do not set `mode` — team teammates inherit the lead's permissions at spawn time.
+    spawn_per: sprint  # One TEA reviewer per sprint (reviews all stories)
+    # TEA review tasks are blocked by Dev story tasks
+    # TEA is a required gate before story acceptance (Story 3.3)
+
+cross_cutting_concerns:
+  # Identified by orchestrator during parallelizability analysis
+  # Each concern assigned to exactly ONE dev teammate
+  # Examples:
+  #   - concern: "Shared utility modules"
+  #     owner: "dev-{story_key}"
+  #   - concern: "Error handling patterns"
+  #     owner: "dev-{story_key}"
+  #   - concern: "Database migration ordering"
+  #     owner: "dev-{story_key}"
+
+spawn_order:
+  strategy: dependency_analysis
+  # 1. Orchestrator runs parallelizability analysis on ready-for-dev stories
+  # 2. Stories with dependencies spawn sequentially (upstream first)
+  # 3. Independent stories spawn concurrently
+  # 4. Each spawn waits for first deliverable before spawning dependents
+  phases:
+    - name: contract_distribution
+      description: "Spawn teammates, get first deliverables, verify contracts"
+      sequential: true  # Staggered for dependent stories, concurrent for independent
+    - name: parallel_implementation
+      description: "All teammates implement their stories concurrently"
+      sequential: false
+    - name: pre_completion_verification
+      description: "Orchestrator validates each completed story"
+      sequential: true  # Each validated independently
+    - name: cross_review
+      description: "Teammates review each other's work"
+      sequential: false
+
+language_reinforcement:
+  - "Have a teammate implement this story"
+  - "Assign this task to your Dev teammate"
+  - "You are the orchestrator. You do NOT write code."
+  - "Check on your Dev teammate's progress"
+  - "Have your Dev teammate fix this issue"
+  - "Your Dev teammate will handle the implementation"

@@ -1,0 +1,12 @@
+[workspace]
+members = [
+  "crates/constellation-core",
+  "crates/constellation-github",
+  "crates/constellation-cli",
+  "crates/constellation-tauri",
+]
+exclude = [
+  ".worktrees/*",
+  ".worktrees/feat-mvp/src-tauri",
+]
+resolver = "2"

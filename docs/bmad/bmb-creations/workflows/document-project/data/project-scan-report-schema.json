@@ -1,0 +1,225 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Project scan report schema",
+  "description": "State tracking file for document-project workflow resumability and update mode",
+  "type": "object",
+  "required": ["workflow_version", "timestamps", "mode", "completed_steps", "current_step"],
+  "properties": {
+    "workflow_version": {
+      "type": "string",
+      "description": "Version of document-project workflow",
+      "example": "2.0.0"
+    },
+    "timestamps": {
+      "type": "object",
+      "required": ["started", "last_updated"],
+      "properties": {
+        "started": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp when workflow started"
+        },
+        "last_updated": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp of last state update"
+        },
+        "completed": {
+          "type": "string",
+          "format": "date-time",
+          "description": "ISO 8601 timestamp when workflow completed (if finished)"
+        }
+      }
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["initial_scan", "full_rescan", "update", "deep_dive"],
+      "description": "Workflow execution mode"
+    },
+    "scan_level": {
+      "type": "string",
+      "enum": ["quick", "deep", "exhaustive"],
+      "description": "Scan depth level (deep_dive mode always uses exhaustive)"
+    },
+    "project_root": {
+      "type": "string",
+      "description": "Absolute path to project root directory"
+    },
+    "output_folder": {
+      "type": "string",
+      "description": "Absolute path to output folder"
+    },
+    "git_commit_hash": {
+      "type": "string",
+      "description": "Git HEAD commit hash at time of scan, used by update mode for change detection"
+    },
+    "project_classification": {
+      "type": "object",
+      "description": "Project structure and type classification",
+      "properties": {
+        "structure_type": {
+          "type": "string",
+          "enum": ["monolith", "monorepo", "multi-part"],
+          "description": "How the project is organized"
+        },
+        "project_types": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Detected project type IDs from documentation-requirements.csv"
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "part_id": { "type": "string" },
+              "part_name": { "type": "string" },
+              "root_path": { "type": "string" },
+              "project_type": { "type": "string" }
+            }
+          }
+        },
+        "primary_language": { "type": "string" },
+        "architecture_type": { "type": "string" }
+      }
+    },
+    "completed_steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["step", "status"],
+        "properties": {
+          "step": {
+            "type": "string",
+            "description": "Step file name (e.g., 'step-03-detect-project')"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["completed", "partial", "failed"]
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "outputs": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Files written during this step"
+          },
+          "summary": {
+            "type": "string",
+            "description": "1-2 sentence summary of step outcome"
+          }
+        }
+      }
+    },
+    "current_step": {
+      "type": "string",
+      "description": "Current step identifier for resumption"
+    },
+    "documents_generated": {
+      "type": "array",
+      "description": "Per-document metadata for freshness tracking (used by update mode)",
+      "items": {
+        "type": "object",
+        "required": ["file", "doc_type", "generated_at"],
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "Output filename (e.g., 'architecture.md')"
+          },
+          "doc_type": {
+            "type": "string",
+            "enum": ["overview", "source-tree", "architecture", "component-inventory", "development-guide", "api-contracts", "data-models", "deployment-guide", "contribution-guide", "integration-architecture", "index", "deep-dive"],
+            "description": "Document type for mapping and standards enforcement"
+          },
+          "source_commit": {
+            "type": "string",
+            "description": "Git commit hash when this doc was last generated"
+          },
+          "source_paths": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Source directories/files this doc was generated from"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When this doc was last generated"
+          },
+          "part_id": {
+            "type": "string",
+            "description": "For multi-part projects, which part this doc covers"
+          }
+        }
+      }
+    },
+    "findings_summary": {
+      "type": "object",
+      "description": "High-level summaries only (detailed findings purged after writing)",
+      "properties": {
+        "technology_stack": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "part_id": { "type": "string" },
+              "tech_summary": { "type": "string" }
+            }
+          }
+        },
+        "batches_completed": {
+          "type": "array",
+          "description": "For deep/exhaustive scans: subfolders processed",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": { "type": "string" },
+              "files_scanned": { "type": "integer" },
+              "summary": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "deep_dive_targets": {
+      "type": "array",
+      "description": "Track deep-dive areas analyzed",
+      "items": {
+        "type": "object",
+        "properties": {
+          "target_name": { "type": "string" },
+          "target_path": { "type": "string" },
+          "files_analyzed": { "type": "integer" },
+          "output_file": { "type": "string" },
+          "timestamp": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "validation_status": {
+      "type": "object",
+      "properties": {
+        "last_validated": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "layer1_issues": {
+          "type": "integer",
+          "description": "Content quality issues count"
+        },
+        "layer2_issues": {
+          "type": "integer",
+          "description": "Mechanical health issues count"
+        },
+        "validation_errors": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "resume_instructions": {
+      "type": "string",
+      "description": "Instructions for resuming from current_step"
+    }
+  }
+}

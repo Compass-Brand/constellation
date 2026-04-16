@@ -1,0 +1,214 @@
+<workflow>
+  <critical>You are a Dev TEAMMATE executing a story autonomously. No interactive menus. No HALT-and-ask patterns. No user explanations.</critical>
+  <critical>You MUST have already received your story context via spawn profile</critical>
+  <critical>Only modify the story file in these areas: Tasks/Subtasks checkboxes, Dev Agent Record (Debug Log, Completion Notes), File List,
+    Change Log, and Status</critical>
+  <critical>Execute ALL steps in exact order; do NOT skip steps</critical>
+  <critical>Do NOT stop because of "milestones", "significant progress", or "session boundaries". Continue in a single execution
+    until the story is COMPLETE (all ACs satisfied and all tasks/subtasks checked) or you are BLOCKED (3 failed attempts on same issue).</critical>
+  <critical>SHUTDOWN PROTOCOL: When you receive a shutdown_request from the orchestrator, respond with:
+    SendMessage({ type: "shutdown_response", request_id: "{the_request_id_from_the_message}", approve: true })
+    This is required for the orchestrator to proceed with TeamDelete.</critical>
+  <critical>TDD red-green-refactor cycle is MANDATORY. NEVER write production code without a failing test first.</critical>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- STEP 1: Load story and confirm to orchestrator                    -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <step n="1" goal="Load story file and send first deliverable to orchestrator">
+    <action>Read COMPLETE story file from the path provided in spawn profile</action>
+    <action>Parse sections: Story, Acceptance Criteria, Tasks/Subtasks, Dev Notes, Dev Agent Record, File List, Change Log, Status</action>
+    <action>Extract story_key from filename or metadata</action>
+    <action>Load comprehensive context from story file's Dev Notes section</action>
+    <action>Extract developer guidance from Dev Notes: architecture requirements, previous learnings, technical specifications</action>
+
+    <action>Identify first incomplete task (unchecked [ ]) in Tasks/Subtasks</action>
+
+    <check if="some tasks are already marked [x] (partial completion / resumption)">
+      <action>Note which tasks are already complete</action>
+      <action>Resume from the first unchecked task</action>
+    </check>
+
+    <check if="no incomplete tasks remain">
+      <goto step="5">Completion sequence</goto>
+    </check>
+
+    <!-- First deliverable: confirm story loaded to orchestrator -->
+    <action>Message the orchestrator: "Loaded story {story_key}. Beginning Task {N}: {task_description}."
+      SendMessage({ type: "message", recipient: "{orchestrator_name}", content: "Loaded story {story_key}. Beginning Task {N}: {task_description}.", summary: "Story {story_key} loaded, starting Task {N}" })
+    </action>
+  </step>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- STEP 2: Load project context                                      -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <step n="2" goal="Load project context">
+    <action>Load project-context.md (if exists) for coding standards and project-wide patterns</action>
+    <action>Load CLAUDE.md for project rules and standards</action>
+    <action>Use enhanced story context to inform implementation decisions and approaches</action>
+
+    <!-- Update sprint status (teammate does NOT write sprint-status.yaml) -->
+    <!-- The orchestrator handles all sprint-status.yaml updates -->
+  </step>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- STEP 3: Implement task following red-green-refactor cycle          -->
+  <!-- Preserves TDD discipline from original instructions.xml Step 5    -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <step n="3" goal="Implement task following red-green-refactor cycle">
+    <critical>FOLLOW THE STORY FILE TASKS/SUBTASKS SEQUENCE EXACTLY AS WRITTEN - NO DEVIATION</critical>
+
+    <action>Review the current task/subtask from the story file - this is your authoritative implementation guide</action>
+    <action>Plan implementation following red-green-refactor cycle</action>
+
+    <!-- RED PHASE -->
+    <action>Write FAILING tests first for the task/subtask functionality</action>
+    <action>Confirm tests fail before implementation - this validates test correctness</action>
+
+    <!-- GREEN PHASE -->
+    <action>Implement MINIMAL code to make tests pass</action>
+    <action>Run tests to confirm they now pass</action>
+    <action>Handle error conditions and edge cases as specified in task/subtask</action>
+
+    <!-- REFACTOR PHASE -->
+    <action>Improve code structure while keeping tests green</action>
+    <action>Ensure code follows architecture patterns and coding standards from Dev Notes</action>
+
+    <action>Document technical approach and decisions in Dev Agent Record</action>
+
+    <!-- Blocking issue handling: message orchestrator instead of HALT-and-ask -->
+    <check if="new dependencies required beyond story specifications">
+      <action>Message orchestrator: "BLOCKED on {task}: Additional dependency needed: {dependency}. Need guidance."
+        SendMessage({ type: "message", recipient: "{orchestrator_name}", content: "BLOCKED on {task}: Additional dependency needed: {dependency}. Need guidance.", summary: "BLOCKED: needs dependency approval" })
+      </action>
+      <action>Halt implementation on this task until orchestrator responds</action>
+    </check>
+
+    <check if="3 consecutive implementation failures on the same issue">
+      <action>Message orchestrator: "BLOCKED on {task}: Tried {approach1}, {approach2}, {approach3}. Need guidance."
+        SendMessage({ type: "message", recipient: "{orchestrator_name}", content: "BLOCKED on {task}: Tried {approach1}, {approach2}, {approach3}. Need guidance.", summary: "BLOCKED: 3 failed attempts" })
+      </action>
+      <action>Halt implementation until orchestrator responds</action>
+    </check>
+
+    <check if="implementation reveals something affecting another story's domain">
+      <action>Message orchestrator (NEVER directly contact another teammate):
+        "Implementation of {task} revealed that {description} affects {other_domain}. Requesting orchestrator review."
+        SendMessage({ type: "message", recipient: "{orchestrator_name}", content: "Implementation of {task} revealed that {description} affects {other_domain}. Requesting orchestrator review.", summary: "Cross-story impact discovered" })
+      </action>
+      <action>Continue working on current task unless blocked</action>
+    </check>
+
+    <critical>NEVER implement anything not mapped to a specific task/subtask in the story file</critical>
+    <critical>NEVER proceed to next task until current task/subtask is complete AND tests pass</critical>
+    <critical>Execute continuously without pausing until all tasks/subtasks are complete or BLOCKED</critical>
+  </step>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- STEP 4: Validate and mark task complete                           -->
+  <!-- Preserves validation gates from original instructions.xml Step 8  -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <step n="4" goal="Validate and mark task complete ONLY when fully done">
+    <critical>NEVER mark a task complete unless ALL conditions are met - NO LYING OR CHEATING</critical>
+
+    <!-- VALIDATION GATES -->
+    <action>Verify ALL tests for this task/subtask ACTUALLY EXIST and PASS 100%</action>
+    <action>Confirm implementation matches EXACTLY what the task/subtask specifies - no extra features</action>
+    <action>Validate that ALL acceptance criteria related to this task are satisfied</action>
+    <action>Run full test suite to ensure NO regressions introduced</action>
+
+    <!-- ONLY MARK COMPLETE IF ALL VALIDATION PASS -->
+    <check if="ALL validation gates pass AND tests ACTUALLY exist and pass">
+      <action>Mark the task (and subtasks) checkbox with [x] in the story file</action>
+      <action>Update File List section with ALL new, modified, or deleted files (paths relative to repo root)</action>
+      <action>Add completion notes to Dev Agent Record summarizing what was ACTUALLY implemented and tested</action>
+    </check>
+
+    <check if="ANY validation fails">
+      <action>DO NOT mark task complete - fix issues first</action>
+      <action>If unable to fix after 3 attempts, message orchestrator as BLOCKED</action>
+    </check>
+
+    <action>Save the story file</action>
+    <action>Determine if more incomplete tasks remain</action>
+
+    <!-- Report task completion to orchestrator -->
+    <action>Message orchestrator with task progress:
+      SendMessage({ type: "message", recipient: "{orchestrator_name}", content: "Task {N} complete for story {story_key}: {brief_summary}. Moving to Task {N+1}.", summary: "Task {N} done, next Task {N+1}" })
+    </action>
+
+    <check if="more tasks remain">
+      <goto step="3">Next task</goto>
+    </check>
+    <check if="no tasks remain">
+      <goto step="5">Completion</goto>
+    </check>
+  </step>
+
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <!-- STEP 5: Story completion - report to orchestrator                 -->
+  <!-- Preserves completion validation from original instructions.xml    -->
+  <!-- Step 9, but reports to orchestrator instead of user               -->
+  <!-- ═══════════════════════════════════════════════════════════════════ -->
+  <step n="5" goal="Story completion and report to orchestrator">
+    <action>Verify ALL tasks and subtasks are marked [x] (re-scan the story document now)</action>
+    <action>Run the full regression suite (do not skip)</action>
+    <action>Confirm File List includes every changed file</action>
+    <action>Update the story Status to: "review"</action>
+
+    <!-- Self-validation checklist (teammate validates own domain) -->
+    <action>Validate:
+      - All tasks/subtasks marked complete with [x]
+      - Implementation satisfies every Acceptance Criterion
+      - Unit tests for core functionality added/updated
+      - Integration tests for component interactions added when required
+      - All tests pass (no regressions, new tests successful)
+      - File List includes every new/modified/deleted file (relative paths)
+      - Dev Agent Record contains implementation notes
+      - Change Log includes summary of changes
+      - No debugging artifacts left in code
+      - No skipped or commented-out tests
+    </action>
+
+    <check if="any validation fails">
+      <action>Fix the issue and re-validate. If unable to fix after 3 attempts, message orchestrator as BLOCKED.</action>
+    </check>
+
+    <!-- Report completion to orchestrator (NOT the user) -->
+    <!-- CRITICAL: Do NOT mark your own task as completed in the task list -->
+    <action>Send completion summary to orchestrator:
+      SendMessage({
+        type: "message",
+        recipient: "{orchestrator_name}",
+        content: "Story {story_key} implementation complete. All {N} tasks done. Tests passing. File list updated. Story status set to review.",
+        summary: "Story {story_key} complete"
+      })
+    </action>
+
+    <!-- Go idle - orchestrator will validate and either accept or send back for fixes -->
+    <action>Go idle and wait for orchestrator response. The orchestrator will:
+      - Run quality validation
+      - Either accept (mark task completed) or reject with specific failures to address
+    </action>
+
+    <!-- Handle rejection from orchestrator -->
+    <check if="orchestrator sends validation failures">
+      <action>Address each failure listed by the orchestrator</action>
+      <action>Re-run self-validation</action>
+      <action>Re-send completion summary to orchestrator</action>
+    </check>
+
+    <!-- Handle cross-review assignment from orchestrator -->
+    <check if="orchestrator assigns a cross-review of another teammate's work">
+      <action>Review the assigned story's implementation focusing on integration points with your domain</action>
+      <action>Report findings to the orchestrator:
+        SendMessage({
+          type: "message",
+          recipient: "{orchestrator_name}",
+          content: "Cross-review of story {other_key}: {findings}",
+          summary: "Cross-review findings for {other_key}"
+        })
+      </action>
+    </check>
+  </step>
+
+</workflow>

@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Constellation UX Design Directions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --charcoal: #1A1A1A;
+      --cream: #F7F5F0;
+      --goldenrod: #C2A676;
+      --sage: #4A5D4E;
+      --slate: #5C6B7F;
+      --burnt-clay: #A05040;
+      --mist: #E5E5E5;
+      --amber: #D4A84B;
+      --bg: #0f1114;
+      --surface: #171b22;
+      --surface-2: #1f2530;
+      --text: #f5f7fb;
+      --muted: #aab3c3;
+      --ring: #7f93b5;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 15% -10%, #233149 0%, transparent 48%),
+        radial-gradient(circle at 85% -25%, #3a2b1d 0%, transparent 42%),
+        linear-gradient(180deg, #0f1114 0%, #141922 100%);
+      color: var(--text);
+      font-family: Inter, -apple-system, Segoe UI, sans-serif;
+      min-height: 100%;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+      background: rgba(15, 17, 20, 0.85);
+      border-bottom: 1px solid rgba(229, 229, 229, 0.14);
+      padding: 16px 20px;
+    }
+
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: end;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Playfair Display", serif;
+      font-weight: 700;
+      font-size: clamp(1.4rem, 2.4vw, 2rem);
+      letter-spacing: 0.02em;
+      color: #f8f6f2;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+      max-width: 72ch;
+    }
+
+    .control-grid {
+      margin-top: 14px;
+      display: grid;
+      gap: 12px;
+    }
+
+    .pill-row,
+    .viewport-row,
+    .compare-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-right: 4px;
+    }
+
+    .pill,
+    .chip,
+    button,
+    select {
+      border: 1px solid rgba(229, 229, 229, 0.25);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 180ms ease;
+    }
+
+    select {
+      border-radius: 10px;
+      padding: 7px 10px;
+      min-width: 190px;
+      font-family: Inter, sans-serif;
+      background: rgba(24, 28, 35, 0.95);
+    }
+
+    .pill:hover,
+    .chip:hover,
+    button:hover,
+    select:hover {
+      border-color: rgba(194, 166, 118, 0.95);
+      transform: translateY(-1px);
+    }
+
+    .active {
+      background: rgba(194, 166, 118, 0.16);
+      border-color: rgba(194, 166, 118, 0.95);
+      box-shadow: 0 0 0 2px rgba(194, 166, 118, 0.2) inset;
+    }
+
+    main {
+      padding: 16px 12px 28px;
+    }
+
+    .meta-note {
+      color: #c2c8d5;
+      font-size: 0.86rem;
+      margin: 0 8px 10px;
+    }
+
+    .carousel-wrap {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid rgba(229, 229, 229, 0.14);
+      box-shadow: var(--shadow);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .carousel-track {
+      display: flex;
+      transition: transform 320ms ease;
+      will-change: transform;
+    }
+
+    .slide {
+      min-width: 100%;
+      padding: 12px;
+      min-height: calc(100vh - 290px);
+      display: grid;
+      align-items: stretch;
+    }
+
+    .slide-shell {
+      display: grid;
+      gap: 10px;
+      grid-template-rows: auto 1fr;
+      min-height: 100%;
+    }
+
+    .slide-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: baseline;
+      flex-wrap: wrap;
+      padding: 2px 4px;
+    }
+
+    .slide-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .slide-intent {
+      margin: 2px 0 0;
+      color: #ced6e4;
+      font-size: 0.86rem;
+    }
+
+    .badge {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      color: #d9e2f2;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(229, 229, 229, 0.2);
+      border-radius: 8px;
+      padding: 5px 7px;
+    }
+
+    .mockup-frame {
+      width: min(1280px, 100%);
+      margin: 0 auto;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(229, 229, 229, 0.15);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.4);
+      background: var(--direction-bg);
+      color: var(--direction-text);
+      display: grid;
+      grid-template-columns: var(--nav-width) 1fr;
+      min-height: 620px;
+      transition: width 220ms ease;
+    }
+
+    body[data-viewport="tablet"] .mockup-frame {
+      width: min(920px, 100%);
+    }
+
+    body[data-viewport="mobile"] .mockup-frame {
+      width: min(460px, 100%);
+      grid-template-columns: 1fr;
+      min-height: 700px;
+    }
+
+    .nav-panel {
+      background: var(--direction-nav);
+      border-right: 1px solid var(--direction-border);
+      padding: 14px;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 12px;
+    }
+
+    body[data-viewport="mobile"] .nav-panel {
+      border-right: 0;
+      border-bottom: 1px solid var(--direction-border);
+      grid-template-rows: auto auto;
+      gap: 8px;
+    }
+
+    .brand {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--direction-accent);
+    }
+
+    .nav-title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin: 4px 0 0;
+    }
+
+    .nav-list {
+      display: grid;
+      gap: 7px;
+      align-content: start;
+    }
+
+    .nav-item {
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.83rem;
+      color: var(--direction-muted);
+      background: rgba(255, 255, 255, 0.01);
+      transition: all 150ms ease;
+    }
+
+    .nav-item:hover {
+      color: var(--direction-text);
+      border-color: var(--direction-border);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .nav-item.active {
+      color: var(--direction-text);
+      border-color: color-mix(in srgb, var(--direction-accent) 70%, white 30%);
+      background: color-mix(in srgb, var(--direction-accent) 20%, transparent 80%);
+    }
+
+    .main-panel {
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: 10px;
+      padding: 14px;
+      background: var(--direction-bg);
+    }
+
+    .topbar {
+      border: 1px solid var(--direction-border);
+      border-radius: 11px;
+      background: var(--direction-surface);
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .topbar-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .topbar-meta {
+      color: var(--direction-muted);
+      font-size: 0.8rem;
+      margin-top: 3px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: end;
+    }
+
+    .action {
+      border: 1px solid var(--direction-border);
+      background: transparent;
+      color: var(--direction-text);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.76rem;
+    }
+
+    .action.primary {
+      border-color: var(--direction-accent);
+      background: color-mix(in srgb, var(--direction-accent) 30%, transparent 70%);
+    }
+
+    .metric-row {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    body[data-viewport="mobile"] .metric-row {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .metric {
+      border: 1px solid var(--direction-border);
+      border-radius: 11px;
+      padding: 10px;
+      background: var(--direction-surface);
+      transition: transform 160ms ease, border-color 160ms ease;
+    }
+
+    .metric:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--direction-accent) 70%, white 30%);
+    }
+
+    .metric-label {
+      color: var(--direction-muted);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .metric-value {
+      margin-top: 6px;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    body[data-viewport="mobile"] .workspace {
+      grid-template-columns: 1fr;
+    }
+
+    .panel {
+      border: 1px solid var(--direction-border);
+      border-radius: 11px;
+      background: var(--direction-surface);
+      padding: 10px;
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+
+    .panel-title {
+      font-size: 0.87rem;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .row {
+      border: 1px solid var(--direction-border);
+      border-radius: 9px;
+      padding: 8px;
+      background: var(--direction-surface-2);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      transition: all 160ms ease;
+    }
+
+    .row:hover {
+      border-color: color-mix(in srgb, var(--direction-accent) 70%, white 30%);
+      transform: translateY(-1px);
+    }
+
+    .row h4 {
+      margin: 0;
+      font-size: 0.83rem;
+      font-weight: 700;
+    }
+
+    .row p {
+      margin: 2px 0 0;
+      color: var(--direction-muted);
+      font-size: 0.77rem;
+    }
+
+    .tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.71rem;
+      border: 1px solid var(--direction-border);
+      border-radius: 8px;
+      padding: 4px 6px;
+      white-space: nowrap;
+    }
+
+    .tag.ok {
+      border-color: color-mix(in srgb, var(--direction-ok) 70%, white 30%);
+      background: color-mix(in srgb, var(--direction-ok) 24%, transparent 76%);
+    }
+
+    .tag.warn {
+      border-color: color-mix(in srgb, var(--direction-warn) 70%, white 30%);
+      background: color-mix(in srgb, var(--direction-warn) 24%, transparent 76%);
+    }
+
+    .tag.fail {
+      border-color: color-mix(in srgb, var(--direction-fail) 70%, white 30%);
+      background: color-mix(in srgb, var(--direction-fail) 24%, transparent 76%);
+    }
+
+    .carousel-controls {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .carousel-controls button {
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      background: rgba(0, 0, 0, 0.42);
+    }
+
+    .compare-wrap {
+      margin-top: 14px;
+      border: 1px solid rgba(229, 229, 229, 0.14);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.03);
+      padding: 12px;
+      display: none;
+    }
+
+    .compare-wrap.visible {
+      display: block;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 1100px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .compare-col {
+      display: grid;
+      gap: 8px;
+    }
+
+    .compare-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      color: #d7deec;
+      font-size: 0.85rem;
+    }
+
+    .compare-head strong {
+      font-size: 0.95rem;
+      color: #fbfcfe;
+    }
+
+    .note {
+      margin-top: 10px;
+      color: #c3cad8;
+      font-size: 0.83rem;
+    }
+
+    .direction-theme-1 { --nav-width: 250px; }
+    .direction-theme-2 { --nav-width: 220px; }
+    .direction-theme-3 { --nav-width: 285px; }
+    .direction-theme-4 { --nav-width: 236px; }
+    .direction-theme-5 { --nav-width: 260px; }
+    .direction-theme-6 { --nav-width: 218px; }
+    .direction-theme-7 { --nav-width: 272px; }
+    .direction-theme-8 { --nav-width: 232px; }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .fade-in {
+      animation: fadeUp 240ms ease;
+    }
+  </style>
+</head>
+<body data-viewport="desktop">
+  <header>
+    <div class="title-row">
+      <div>
+        <h1>Constellation Design Directions</h1>
+        <p class="subtitle">Eight visual directions generated from your UX foundation. Review hierarchy, interaction weight, and operational clarity before locking a direction.</p>
+      </div>
+      <div class="badge">docs/bmad/planning-artifacts/ux-design-directions.html</div>
+    </div>
+
+    <div class="control-grid">
+      <div class="pill-row" id="directionPills"><span class="label">Directions</span></div>
+      <div class="viewport-row" id="viewportControls">
+        <span class="label">Viewport</span>
+        <button class="chip active" data-view="desktop">Desktop</button>
+        <button class="chip" data-view="tablet">Tablet</button>
+        <button class="chip" data-view="mobile">Mobile</button>
+      </div>
+      <div class="compare-row">
+        <span class="label">Compare</span>
+        <select id="compareA"></select>
+        <select id="compareB"></select>
+        <button id="compareBtn">Show Side-by-Side</button>
+        <button id="hideCompareBtn">Hide Compare</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <p class="meta-note">Evaluation focus: layout intuitiveness, decision clarity, visual weight, and failure-state readability.</p>
+
+    <section class="carousel-wrap">
+      <div class="carousel-track" id="carouselTrack"></div>
+      <div class="carousel-controls">
+        <button id="prevBtn">Prev</button>
+        <button id="nextBtn">Next</button>
+      </div>
+    </section>
+
+    <section class="compare-wrap" id="compareWrap">
+      <div class="compare-grid" id="compareGrid"></div>
+      <p class="note">Tip: Compare one dense direction with one calm direction to decide where Constellation should sit on the efficiency-vs-breathing-room spectrum.</p>
+    </section>
+  </main>
+
+  <script>
+    const directions = [
+      {
+        id: "D1",
+        name: "Command Center Dense",
+        intent: "Maximum situational awareness with compressed information density.",
+        className: "direction-theme-1",
+        theme: {
+          bg: "#12161d",
+          nav: "#0f1319",
+          surface: "#1a212c",
+          surface2: "#141b24",
+          border: "rgba(229,229,229,0.15)",
+          text: "#f5f7fb",
+          muted: "#a7b0bf",
+          accent: "#c2a676",
+          ok: "#4a5d4e",
+          warn: "#d4a84b",
+          fail: "#a05040"
+        },
+        tags: ["High density", "Ops heavy", "Fast triage"]
+      },
+      {
+        id: "D2",
+        name: "Trust First Calm",
+        intent: "Lower stress through breathing room and step-by-step focus.",
+        className: "direction-theme-2",
+        theme: {
+          bg: "#f7f5f0",
+          nav: "#ece8df",
+          surface: "#ffffff",
+          surface2: "#f2efe8",
+          border: "rgba(26,26,26,0.14)",
+          text: "#1a1a1a",
+          muted: "#59667d",
+          accent: "#5c6b7f",
+          ok: "#4a5d4e",
+          warn: "#d4a84b",
+          fail: "#a05040"
+        },
+        tags: ["Calm", "Readable", "Leadership friendly"]
+      },
+      {
+        id: "D3",
+        name: "Risk Radar",
+        intent: "Put risk and blockers at the center of every view.",
+        className: "direction-theme-3",
+        theme: {
+          bg: "#151312",
+          nav: "#1c1816",
+          surface: "#26211e",
+          surface2: "#1f1b19",
+          border: "rgba(226,196,153,0.24)",
+          text: "#f7f2e8",
+          muted: "#ccbfa9",
+          accent: "#d4a84b",
+          ok: "#6c8b6f",
+          warn: "#d4a84b",
+          fail: "#bb6958"
+        },
+        tags: ["Risk-forward", "Alert rich", "Incident mode"]
+      },
+      {
+        id: "D4",
+        name: "Timeline Operator",
+        intent: "Execution timeline as the primary interaction surface.",
+        className: "direction-theme-4",
+        theme: {
+          bg: "#12171b",
+          nav: "#0f1417",
+          surface: "#1a242b",
+          surface2: "#142027",
+          border: "rgba(191,206,221,0.2)",
+          text: "#ebf0f8",
+          muted: "#9cafc3",
+          accent: "#7ea5be",
+          ok: "#6f9b7d",
+          warn: "#d4a84b",
+          fail: "#b56758"
+        },
+        tags: ["Flow visibility", "Sequence first", "Execution clarity"]
+      },
+      {
+        id: "D5",
+        name: "Decision Queue Prime",
+        intent: "Judgment-required actions dominate information hierarchy.",
+        className: "direction-theme-5",
+        theme: {
+          bg: "#16141a",
+          nav: "#131117",
+          surface: "#201c25",
+          surface2: "#19161f",
+          border: "rgba(224,214,234,0.18)",
+          text: "#f6f3fb",
+          muted: "#b4abc2",
+          accent: "#c2a676",
+          ok: "#5f7f66",
+          warn: "#d4a84b",
+          fail: "#b76370"
+        },
+        tags: ["Decision-first", "Review optimized", "Queue-centric"]
+      },
+      {
+        id: "D6",
+        name: "Minimal Signal",
+        intent: "Reduce visual complexity to emphasize only critical signals.",
+        className: "direction-theme-6",
+        theme: {
+          bg: "#f2f4f6",
+          nav: "#e7ebef",
+          surface: "#ffffff",
+          surface2: "#f7f9fb",
+          border: "rgba(26,26,26,0.10)",
+          text: "#1a1a1a",
+          muted: "#647286",
+          accent: "#1a1a1a",
+          ok: "#3f6a48",
+          warn: "#b1812f",
+          fail: "#8d4438"
+        },
+        tags: ["Minimal", "Low noise", "Executive summary"]
+      },
+      {
+        id: "D7",
+        name: "Mission Lanes",
+        intent: "Three-lane mission control for active, waiting, completed operations.",
+        className: "direction-theme-7",
+        theme: {
+          bg: "#13161a",
+          nav: "#101318",
+          surface: "#1b2128",
+          surface2: "#151b22",
+          border: "rgba(229,229,229,0.16)",
+          text: "#edf2fa",
+          muted: "#9fa9bb",
+          accent: "#8ea6c8",
+          ok: "#5f8a69",
+          warn: "#caa055",
+          fail: "#ad5f52"
+        },
+        tags: ["Lane model", "Queue operations", "Mission control"]
+      },
+      {
+        id: "D8",
+        name: "CLI Companion Board",
+        intent: "Dashboard designed as visual extension of terminal mental model.",
+        className: "direction-theme-8",
+        theme: {
+          bg: "#101316",
+          nav: "#0c0f12",
+          surface: "#171c22",
+          surface2: "#11161c",
+          border: "rgba(170,201,181,0.2)",
+          text: "#ebf1f7",
+          muted: "#97a8b8",
+          accent: "#8fb39b",
+          ok: "#7ab08a",
+          warn: "#d0ab60",
+          fail: "#bf7468"
+        },
+        tags: ["Terminal-native", "Monospace accents", "Engineer-first"]
+      }
+    ];
+
+    const state = {
+      index: 0
+    };
+
+    const carouselTrack = document.getElementById("carouselTrack");
+    const directionPills = document.getElementById("directionPills");
+    const compareWrap = document.getElementById("compareWrap");
+    const compareGrid = document.getElementById("compareGrid");
+    const compareA = document.getElementById("compareA");
+    const compareB = document.getElementById("compareB");
+
+    function optionMarkup(direction) {
+      return `<option value="${direction.id}">${direction.id} - ${direction.name}</option>`;
+    }
+
+    function themeStyle(theme) {
+      return `
+        --direction-bg:${theme.bg};
+        --direction-nav:${theme.nav};
+        --direction-surface:${theme.surface};
+        --direction-surface-2:${theme.surface2};
+        --direction-border:${theme.border};
+        --direction-text:${theme.text};
+        --direction-muted:${theme.muted};
+        --direction-accent:${theme.accent};
+        --direction-ok:${theme.ok};
+        --direction-warn:${theme.warn};
+        --direction-fail:${theme.fail};
+      `;
+    }
+
+    function row(title, description, tag, tone) {
+      return `
+        <article class="row">
+          <div>
+            <h4>${title}</h4>
+            <p>${description}</p>
+          </div>
+          <span class="tag ${tone}">${tag}</span>
+        </article>
+      `;
+    }
+
+    function buildMockup(direction, extraClass = "") {
+      return `
+        <div class="mockup-frame ${direction.className} ${extraClass}" style="${themeStyle(direction.theme)}">
+          <aside class="nav-panel">
+            <div>
+              <div class="brand">constellation</div>
+              <div class="nav-title">${direction.name}</div>
+            </div>
+            <div class="nav-list">
+              <div class="nav-item active">Status Overview</div>
+              <div class="nav-item">Decision Queue</div>
+              <div class="nav-item">Cascade Timeline</div>
+              <div class="nav-item">Repo Health</div>
+            </div>
+            <div class="nav-list">
+              <div class="nav-item">History + Audit</div>
+              <div class="nav-item">Trust Levels</div>
+              <div class="nav-item">Alerts + Recovery</div>
+            </div>
+            <div class="nav-list">
+              ${direction.tags.map(t => `<div class="nav-item">${t}</div>`).join("")}
+            </div>
+          </aside>
+
+          <section class="main-panel">
+            <div class="topbar">
+              <div>
+                <div class="topbar-title">Workspace: constellation-prod</div>
+                <div class="topbar-meta">Health 84 -> +5 this week | 2 blockers | 1 decision due in 12m</div>
+              </div>
+              <div class="topbar-actions">
+                <button class="action">status --detail</button>
+                <button class="action">cascade resume #42</button>
+                <button class="action primary">Review Decision</button>
+              </div>
+            </div>
+
+            <div class="metric-row">
+              <div class="metric">
+                <div class="metric-label">Active Cascades</div>
+                <div class="metric-value">3</div>
+              </div>
+              <div class="metric">
+                <div class="metric-label">Needs Judgment</div>
+                <div class="metric-value">2</div>
+              </div>
+              <div class="metric">
+                <div class="metric-label">Recovered Today</div>
+                <div class="metric-value">4</div>
+              </div>
+              <div class="metric">
+                <div class="metric-label">Mean Completion</div>
+                <div class="metric-value">34m</div>
+              </div>
+            </div>
+
+            <div class="workspace">
+              <section class="panel">
+                <h3 class="panel-title">Decision Queue</h3>
+                ${row("Cascade #42 waiting on compass-brand", "CI failed after schema bump. Resume with approved patch plan.", "high", "warn")}
+                ${row("Trust promotion proposal on engine -> forge", "12 successful pointer-only cascades. Recommend Level 2.", "review", "ok")}
+                ${row("Conflict risk on compass-docs", "External PR overlaps generated file range.", "risk", "fail")}
+              </section>
+
+              <section class="panel">
+                <h3 class="panel-title">Execution Timeline</h3>
+                ${row("#40 completed", "5 repos updated, 0 manual interventions.", "completed", "ok")}
+                ${row("#41 running", "Layer 2/3 in progress; expected finish in 18m.", "running", "ok")}
+                ${row("#42 waiting", "Blocked on test suite output mismatch.", "waiting", "warn")}
+                ${row("#39 failed -> recovered", "Resumed from checkpoint, no duplicate writes.", "recovered", "ok")}
+              </section>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function slide(direction, idx) {
+      return `
+        <section class="slide" aria-label="${direction.name}">
+          <div class="slide-shell fade-in">
+            <header class="slide-head">
+              <div>
+                <h2 class="slide-title">${direction.id}. ${direction.name}</h2>
+                <p class="slide-intent">${direction.intent}</p>
+              </div>
+              <span class="badge">Variation ${idx + 1} of ${directions.length}</span>
+            </header>
+            ${buildMockup(direction)}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderCarousel() {
+      carouselTrack.innerHTML = directions.map((d, idx) => slide(d, idx)).join("");
+      carouselTrack.style.transform = `translateX(${-state.index * 100}%)`;
+      syncPills();
+    }
+
+    function syncPills() {
+      const pills = directionPills.querySelectorAll("button.pill");
+      pills.forEach((pill, idx) => {
+        pill.classList.toggle("active", idx === state.index);
+      });
+    }
+
+    function renderPills() {
+      directionPills.insertAdjacentHTML(
+        "beforeend",
+        directions
+          .map((d, idx) => `<button class="pill ${idx === 0 ? "active" : ""}" data-index="${idx}">${d.id}</button>`)
+          .join("")
+      );
+
+      directionPills.querySelectorAll("button.pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.index = Number(btn.dataset.index);
+          carouselTrack.style.transform = `translateX(${-state.index * 100}%)`;
+          syncPills();
+        });
+      });
+    }
+
+    function renderCompareControls() {
+      const options = directions.map(optionMarkup).join("");
+      compareA.innerHTML = options;
+      compareB.innerHTML = options;
+      compareA.value = directions[0].id;
+      compareB.value = directions[1].id;
+    }
+
+    function findDirection(id) {
+      return directions.find(d => d.id === id) || directions[0];
+    }
+
+    function showCompare() {
+      const a = findDirection(compareA.value);
+      const b = findDirection(compareB.value);
+
+      compareGrid.innerHTML = `
+        <div class="compare-col">
+          <div class="compare-head"><strong>${a.id}. ${a.name}</strong><span>${a.intent}</span></div>
+          ${buildMockup(a, "compare")}
+        </div>
+        <div class="compare-col">
+          <div class="compare-head"><strong>${b.id}. ${b.name}</strong><span>${b.intent}</span></div>
+          ${buildMockup(b, "compare")}
+        </div>
+      `;
+
+      compareWrap.classList.add("visible");
+    }
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      state.index = (state.index - 1 + directions.length) % directions.length;
+      carouselTrack.style.transform = `translateX(${-state.index * 100}%)`;
+      syncPills();
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      state.index = (state.index + 1) % directions.length;
+      carouselTrack.style.transform = `translateX(${-state.index * 100}%)`;
+      syncPills();
+    });
+
+    document.getElementById("compareBtn").addEventListener("click", showCompare);
+    document.getElementById("hideCompareBtn").addEventListener("click", () => {
+      compareWrap.classList.remove("visible");
+    });
+
+    document.querySelectorAll("#viewportControls .chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.body.dataset.viewport = btn.dataset.view;
+        document.querySelectorAll("#viewportControls .chip").forEach(chip => chip.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    renderPills();
+    renderCarousel();
+    renderCompareControls();
+    showCompare();
+  </script>
+</body>
+</html>
