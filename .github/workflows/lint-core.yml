@@ -257,7 +257,7 @@ jobs:
         # merges until we can pin a known-good trivy version.
         continue-on-error: true
         if: steps.detect.outputs.run == 'true'
-        uses: aquasecurity/trivy-action@e368e328979b113139d6f9068e03accaed98a518
+        uses: aquasecurity/trivy-action@1994662b5555670344cd84d29ed3cad4bd26f31c
         with:
           scan-type: fs
           scanners: vuln,misconfig,secret
