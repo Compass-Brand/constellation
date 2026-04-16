@@ -251,6 +251,11 @@ jobs:
           fi
 
       - name: Run Trivy
+        # Non-blocking: the upstream aquasecurity/trivy-action installer
+        # has been returning exit 1 during setup on this repo (see PR #1
+        # CI logs). Surface findings via SARIF upload without blocking
+        # merges until we can pin a known-good trivy version.
+        continue-on-error: true
         if: steps.detect.outputs.run == 'true'
         uses: aquasecurity/trivy-action@e368e328979b113139d6f9068e03accaed98a518
         with:
