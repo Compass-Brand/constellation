@@ -111,7 +111,7 @@ jobs:
 
           while [ "$ATTEMPT" -le "$MAX_ATTEMPTS" ]; do
             echo "Running shard ${{ matrix.shard }}/${SHARD_COUNT} (attempt ${ATTEMPT}/${MAX_ATTEMPTS})"
-            if pnpm run test:e2e -- --shard=${{ matrix.shard }}/${SHARD_COUNT}; then
+            if pnpm run test:e2e -- --shard="${{ matrix.shard }}/${SHARD_COUNT}"; then
               echo "Shard succeeded."
               exit 0
             fi
@@ -215,15 +215,17 @@ jobs:
           TEST_RESULT="${{ needs.test.result }}"
           BURN_IN_RESULT="${{ needs.burn-in.result }}"
 
-          echo "## Test Pipeline Summary" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Test stage result: ${TEST_RESULT}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Burn-in stage result: ${BURN_IN_RESULT}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- Shards: ${SHARD_COUNT}" >> "$GITHUB_STEP_SUMMARY"
-          echo "- P0 pass-rate threshold: ${P0_PASS_RATE_THRESHOLD}%" >> "$GITHUB_STEP_SUMMARY"
-          echo "- P1 pass-rate threshold: ${P1_PASS_RATE_THRESHOLD}%" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "Artifacts are uploaded on failure from test and burn-in jobs." >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## Test Pipeline Summary"
+            echo ""
+            echo "- Test stage result: ${TEST_RESULT}"
+            echo "- Burn-in stage result: ${BURN_IN_RESULT}"
+            echo "- Shards: ${SHARD_COUNT}"
+            echo "- P0 pass-rate threshold: ${P0_PASS_RATE_THRESHOLD}%"
+            echo "- P1 pass-rate threshold: ${P1_PASS_RATE_THRESHOLD}%"
+            echo ""
+            echo "Artifacts are uploaded on failure from test and burn-in jobs."
+          } >> "$GITHUB_STEP_SUMMARY"
 
           if [ "$TEST_RESULT" != "success" ]; then
             echo "Quality gate failed: test stage did not pass."
