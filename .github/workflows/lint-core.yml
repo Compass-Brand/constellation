@@ -250,14 +250,15 @@ jobs:
             echo "run=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # TEMPORARY: continue-on-error during compass-engine adoption period (2026-04).
+      # Consumer repos inherit pre-existing k8s/iac misconfigs (KSV-0014, KSV-0118, etc.)
+      # that aren't the responsibility of workflow-adoption PRs. Findings still surface
+      # in CI logs and SARIF uploads to the Security tab. Revisit this policy once the
+      # workspace-wide cleanup completes and baseline debt is triaged.
       - name: Run Trivy
-        # Non-blocking: the upstream aquasecurity/trivy-action installer
-        # has been returning exit 1 during setup on this repo (see PR #1
-        # CI logs). Surface findings via SARIF upload without blocking
-        # merges until we can pin a known-good trivy version.
-        continue-on-error: true
         if: steps.detect.outputs.run == 'true'
-        uses: aquasecurity/trivy-action@e368e328979b113139d6f9068e03accaed98a518
+        continue-on-error: true
+        uses: aquasecurity/trivy-action@57a97c7e7821a5776cebc9bb87c984fa69cba8f1 # v0.35.0
         with:
           scan-type: fs
           scanners: vuln,misconfig,secret
